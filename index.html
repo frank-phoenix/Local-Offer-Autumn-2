@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#10233f">
+<title>Phoenix College | Local Offer Learning Hub</title>
+<style>
+  :root {
+    --navy: #10233f;
+    --blue: #1769aa;
+    --sky: #eaf4ff;
+    --ink: #172337;
+    --muted: #526174;
+    --paper: #f5f8fc;
+    --white: #fff;
+    --line: #d9e2ed;
+    --green: #176b50;
+    --gold: #f5c451;
+    --shadow: 0 5px 18px rgba(16,35,63,.08);
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--paper); color: var(--ink);
+    font-family: Arial, Helvetica, sans-serif; line-height: 1.5;
+  }
+  a { color: inherit; }
+  .hero {
+    background: linear-gradient(135deg, #10233f, #174d78);
+    color: white; padding: 42px 20px 36px; text-align: center;
+  }
+  .hero-inner { max-width: 1050px; margin: auto; }
+  .crest { font-size: 2.4rem; margin-bottom: 8px; }
+  h1 { font-size: clamp(2rem, 5vw, 3.1rem); line-height: 1.1; margin: 0 0 12px; }
+  .hero p { max-width: 720px; margin: 0 auto; font-size: 1.12rem; color: #e7f2ff; }
+  .hero-tag {
+    display: inline-block; margin-top: 20px; padding: 7px 14px;
+    border: 1px solid rgba(255,255,255,.45); border-radius: 999px;
+    font-size: .9rem; font-weight: 700;
+  }
+  main { max-width: 1120px; margin: auto; padding: 28px 18px 48px; }
+  .intro {
+    display: flex; gap: 14px; align-items: flex-start; padding: 18px 20px;
+    background: white; border: 1px solid var(--line); border-radius: 16px;
+    box-shadow: var(--shadow); margin-bottom: 25px;
+  }
+  .intro-icon { font-size: 1.8rem; }
+  .intro h2 { margin: 0 0 4px; font-size: 1.2rem; }
+  .intro p { margin: 0; color: var(--muted); }
+  .tools {
+    display: flex; flex-wrap: wrap; gap: 12px; align-items: center;
+    margin: 22px 0 26px;
+  }
+  .search-wrap { flex: 1 1 260px; position: relative; }
+  .search-wrap span { position: absolute; left: 15px; top: 12px; font-size: 1.15rem; }
+  input[type="search"] {
+    width: 100%; min-height: 50px; padding: 12px 14px 12px 46px;
+    border: 2px solid #aebdce; border-radius: 12px; background: white;
+    color: var(--ink); font-size: 1rem;
+  }
+  input:focus, button:focus-visible, a:focus-visible {
+    outline: 3px solid #f0b72f; outline-offset: 3px;
+  }
+  .filters { display: flex; flex-wrap: wrap; gap: 8px; }
+  .filter {
+    border: 2px solid #c5d2e0; border-radius: 999px; background: white;
+    color: var(--ink); padding: 10px 14px; min-height: 44px;
+    font-weight: 700; font-size: .92rem; cursor: pointer;
+  }
+  .filter[aria-pressed="true"] { background: var(--navy); color: white; border-color: var(--navy); }
+  .section { margin-top: 30px; }
+  .section-head { display: flex; align-items: center; gap: 10px; margin-bottom: 13px; }
+  .section-head .emoji { font-size: 1.65rem; }
+  h2.section-title { font-size: 1.45rem; margin: 0; color: var(--navy); }
+  .section-sub { margin: -7px 0 14px 42px; color: var(--muted); }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(235px, 1fr)); gap: 14px; }
+  .app-card {
+    background: white; border: 1px solid var(--line); border-radius: 15px;
+    padding: 17px; box-shadow: var(--shadow); display: flex; flex-direction: column;
+    min-height: 178px; transition: transform .15s ease, box-shadow .15s ease;
+  }
+  .app-card:hover { transform: translateY(-2px); box-shadow: 0 8px 22px rgba(16,35,63,.13); }
+  .app-top { display: flex; gap: 11px; align-items: flex-start; }
+  .app-icon {
+    flex: 0 0 44px; height: 44px; display: grid; place-items: center;
+    border-radius: 12px; background: var(--sky); font-size: 1.5rem;
+  }
+  .app-card h3 { margin: 1px 0 6px; font-size: 1.08rem; line-height: 1.25; }
+  .app-card p { margin: 0; color: var(--muted); font-size: .94rem; }
+  .open-link {
+    margin-top: auto; padding-top: 15px; color: var(--blue); font-weight: 700;
+    text-decoration: none; display: inline-flex; align-items: center; gap: 7px;
+  }
+  .open-link:hover { text-decoration: underline; }
+  .empty {
+    display: none; background: white; border: 1px dashed #9aabbe; border-radius: 14px;
+    padding: 28px; text-align: center; color: var(--muted); margin-top: 18px;
+  }
+  .count { color: var(--muted); font-size: .92rem; margin-left: auto; }
+  .notice {
+    margin-top: 34px; padding: 17px 19px; border-radius: 14px;
+    background: #edf7f2; border: 1px solid #c5e2d3; color: #214c3c;
+  }
+  .notice strong { display: block; margin-bottom: 3px; }
+  footer { text-align: center; color: var(--muted); padding: 20px; font-size: .9rem; }
+  @media (max-width: 560px) {
+    .hero { padding: 32px 17px; }
+    main { padding: 20px 13px 36px; }
+    .intro { padding: 15px; }
+    .count { width: 100%; margin-left: 0; }
+    .app-card { min-height: 160px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { scroll-behavior: auto !important; transition: none !important; }
+  }
+</style>
+</head>
+<body>
+<header class="hero">
+  <div class="hero-inner">
+    <div class="crest" aria-hidden="true">🌍 🧭 ⭐</div>
+    <h1>Phoenix College<br>Local Offer Learning Hub</h1>
+    <p>Explore places, practise travel skills and learn about staying safe, wellbeing and the local community.</p>
+    <div class="hero-tag">A collection of interactive learning activities</div>
+  </div>
+</header>
+
+<main>
+  <section class="intro" aria-labelledby="welcome-title">
+    <div class="intro-icon" aria-hidden="true">👋</div>
+    <div>
+      <h2 id="welcome-title">Welcome!</h2>
+      <p>Choose an activity below. Students can explore with staff or family members. Select <strong>Open activity</strong> to start.</p>
+    </div>
+  </section>
+
+  <div class="tools">
+    <div class="search-wrap">
+      <span aria-hidden="true">🔎</span>
+      <label for="search" style="position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0;">Search activities</label>
+      <input id="search" type="search" placeholder="Search activities..." autocomplete="off">
+    </div>
+    <div class="filters" role="group" aria-label="Filter activities">
+      <button class="filter" type="button" data-filter="all" aria-pressed="true">All activities</button>
+      <button class="filter" type="button" data-filter="travel" aria-pressed="false">🚌 Travel &amp; places</button>
+      <button class="filter" type="button" data-filter="wellbeing" aria-pressed="false">💚 Wellbeing</button>
+      <button class="filter" type="button" data-filter="community" aria-pressed="false">🏘️ Community</button>
+      <button class="filter" type="button" data-filter="games" aria-pressed="false">🎮 Games</button>
+    </div>
+    <div class="count" id="count" aria-live="polite">22 activities</div>
+  </div>
+
+  <div id="sections">
+    <section class="section" data-section="travel">
+      <div class="section-head"><span class="emoji" aria-hidden="true">🚌</span><h2 class="section-title">Travel &amp; places</h2></div>
+      <p class="section-sub">Explore local destinations and practise journeys around London.</p>
+      <div class="grid">
+        <article class="app-card" data-category="travel"><div class="app-top"><div class="app-icon">📚</div><div><h3>Bethnal Green Library Quiz</h3><p>Discover the library and what you can do there.</p></div></div><a class="open-link" href="bethnal-green-library-quiz.html">Open activity <span aria-hidden="true">→</span></a></article>
+        <article class="app-card" data-category="travel"><div class="app-top"><div class="app-icon">🏘️</div><div><h3>Bromley-by-Bow Quiz</h3><p>Learn about a local community destination.</p></div></div><a class="open-link" href="bromley-by-bow-quiz.html">Open activity <span aria-hidden="true">→</span></a></article>
+        <article class="app-card" data-category="travel"><div class="app-top"><div class="app-icon">🌃</div><div><h3>Canary Wharf Quiz</h3><p>Explore Canary Wharf and its surroundings.</p></div></div><a class="open-link" href="canary-wharf-quiz.html">Open activity <span aria-hidden="true">→</span></a></article>
+        <article class="app-card" data-category="travel"><div class="app-top"><div class="app-icon">🗺️</div><div><h3>Day Trip Transport</h3><p>Practise transport choices for a day out.</p></div></div><a class="open-link" href="Day%20Trip%20Transport.html">Open activity <span aria-hidden="true">→</span></a></article>
+        <article class="app-card" data-category="travel"><div class="app-top"><div class="app-icon">⚓</div><div><h3>Docklands Quiz</h3><p>Find out more about the Docklands area.</p></div></div><a class="open-link" href="docklands-quiz.html">Open activity <span aria-hidden="true">→</span></a></article>
+        <article class="app-card" data-category="travel"><div class="app-top"><div class="app-icon">🌳</div><div><h3>Grove Hall Park Quiz</h3><p>Explore a local park and outdoor activities.</p></div></div><a class="open-link" href="grove-hall-park-quiz.html">Open activity <span aria-hidden="true">→</span></a></article>
+        <article class="app-card" data-category="travel"><div class="app-top"><div class="app-icon">🎯</div><div><h3>Haileybury Youth Centre</h3><p>Discover activities and facilities at the centre.</p></div></div><a class="open-link" href="Haileybury%20Youth%20Centre.html">Open activity <span aria-hidden="true">→</span></a></article>
+        <article class="app-card" data-category="travel"><div class="app-top"><div class="app-icon">📍</div><div><h3>Places Visited</h3><p>Look back at places explored through Local Offer.</p></div></div><a class="open-link" href="Places%20Visited.html">Open activity <span aria-hidden="true">→</span></a></article>
+        <article class="app-card" data-category="travel"><div class="app-top"><div class="app-icon">🏛️</div><div><h3>V&amp;A East Travel Quiz</h3><p>Practise a journey to V&amp;A East.</p></div></div><a class="open-link" href="va-east-travel-quiz.html">Open activity <span aria-hidden="true">→</span></a></article>
+        <article class="app-card" data-category="travel"><div class="app-top"><div class="app-icon">🛍️</div><div><h3>Westfield Travel Quiz</h3><p>Practise travelling to Westfield.</p></div></div><a class="open-link" href="westfield-travel-quiz.html">Open activity <span aria-hidden="true">→</span></a></article>
+        <article class="app-card" data-category="travel"><div class="app-top"><div class="app-icon">🦖</div><div><h3>Young V&amp;A Quiz</h3><p>Explore the museum and its activities.</p></div></div><a class="open-link" href="Young%20V%26A%20Quiz.html">Open activity <span aria-hidden="true">→</span></a></article>
+      </div>
+    </section>
+
+    <section class="section" data-section="wellbeing">
+      <div class="section-head"><span class="emoji" aria-hidden="true">💚</span><h2 class="section-title">Mental health &amp; wellbeing</h2></div>
+      <p class="section-sub">Learn about feelings, support and steps that can help us feel well.</p>
+      <div class="grid">
+        <article class="app-card" data-category="wellbeing"><div class="app-top"><div class="app-icon">🤝</div><div><h3>Advocacy &amp; Local Offer</h3><p>Learn about advocacy and getting support.</p></div></div><a class="open-link" href="advocacy-local-offer.html">Open activity <span aria-hidden="true">→</span></a></article>
+        <article class="app-card" data-category="wellbeing"><div class="app-top"><div class="app-icon">💚</div><div><h3>Mental Health – Local Offer App</h3><p>Explore places and support for mental wellbeing.</p></div></div><a class="open-link" href="Local_Offer_Mental_Health_App.html">Open activity <span aria-hidden="true">→</span></a></article>
+        <article class="app-card" data-category="wellbeing"><div class="app-top"><div class="app-icon">🧠</div><div><h3>Mental Health Revision</h3><p>Revise key ideas with a visual presentation.</p></div></div><a class="open-link" href="Mental%20Health%20Let%27s%20Revise%20Visual%20Presentation.html">Open activity <span aria-hidden="true">→</span></a></article>
+        <article class="app-card" data-category="wellbeing"><div class="app-top"><div class="app-icon">☁️</div><div><h3>Mental Health Word Cloud &amp; Learning Steps</h3><p>Explore wellbeing words and learning steps.</p></div></div><a class="open-link" href="Mental%20Health%20Word%20Cloud%20and%20Learning%20Steps.html">Open activity <span aria-hidden="true">→</span></a></article>
+        <article class="app-card" data-category="wellbeing"><div class="app-top"><div class="app-icon">🛡️</div><div><h3>Safety Check</h3><p>Practise recognising safe choices.</p></div></div><a class="open-link" href="Safety%20Check.html">Open activity <span aria-hidden="true">→</span></a></article>
+      </div>
+    </section>
+
+    <section class="section" data-section="community">
+      <div class="section-head"><span class="emoji" aria-hidden="true">🏘️</span><h2 class="section-title">Community &amp; everyday skills</h2></div>
+      <p class="section-sub">Build confidence with community knowledge and everyday situations.</p>
+      <div class="grid">
+        <article class="app-card" data-category="community"><div class="app-top"><div class="app-icon">🧩</div><div><h3>Frank's Class – My Community Minigames</h3><p>Short interactive games about the community.</p></div></div><a class="open-link" href="Franks_Class_My_Community_Minigames.html">Open activity <span aria-hidden="true">→</span></a></article>
+        <article class="app-card" data-category="community"><div class="app-top"><div class="app-icon">💚</div><div><h3>Darren's Class – Mental Health</h3><p>Class learning activities about mental health.</p></div></div><a class="open-link" href="Local%20Offer%20Mental%20Health%20Darren%27s%20Class.html">Open activity <span aria-hidden="true">→</span></a></article>
+        <article class="app-card" data-category="community"><div class="app-top"><div class="app-icon">💚</div><div><h3>Elena's Class – Mental Health</h3><p>Class learning activities about mental health.</p></div></div><a class="open-link" href="Local%20Offer%20Mental%20Health%20Elena%27s%20Class.html">Open activity <span aria-hidden="true">→</span></a></article>
+        <article class="app-card" data-category="community"><div class="app-top"><div class="app-icon">💚</div><div><h3>Frank's Class – Mental Health</h3><p>Class learning activities about mental health.</p></div></div><a class="open-link" href="Local%20Offer%20Mental%20Health%20Frank%27s%20Class.html">Open activity <span aria-hidden="true">→</span></a></article>
+        <article class="app-card" data-category="community"><div class="app-top"><div class="app-icon">💚</div><div><h3>Mo's Class – Mental Health</h3><p>Class learning activities about mental health.</p></div></div><a class="open-link" href="Local%20Offer%20Mental%20Health%20Mo%27s%20Class.html">Open activity <span aria-hidden="true">→</span></a></article>
+      </div>
+    </section>
+
+    <section class="section" data-section="games">
+      <div class="section-head"><span class="emoji" aria-hidden="true">🎮</span><h2 class="section-title">Games &amp; learning</h2></div>
+      <p class="section-sub">Practise through interactive games and activities.</p>
+      <div class="grid">
+        <article class="app-card" data-category="games"><div class="app-top"><div class="app-icon">🎲</div><div><h3>My Community Games</h3><p>Play games to explore community topics.</p></div></div><a class="open-link" href="my_community_games.html">Open activity <span aria-hidden="true">→</span></a></article>
+      </div>
+    </section>
+  </div>
+
+  <div class="empty" id="empty" role="status">No activities found. Try another search or choose a different category.</div>
+
+  <aside class="notice">
+    <strong>For parents and carers</strong>
+    These activities support learning linked to Local Offer and community access. Some activities are designed for particular classes. Please explore them with your young person where support is helpful.
+  </aside>
+</main>
+<footer>Phoenix College · Local Offer Learning Hub</footer>
+
+<script>
+  const search = document.getElementById('search');
+  const filters = [...document.querySelectorAll('.filter')];
+  const cards = [...document.querySelectorAll('.app-card')];
+  const sections = [...document.querySelectorAll('.section')];
+  const count = document.getElementById('count');
+  const empty = document.getElementById('empty');
+  let activeFilter = 'all';
+
+  function update() {
+    const term = search.value.trim().toLocaleLowerCase();
+    let visible = 0;
+    cards.forEach(card => {
+      const categoryMatch = activeFilter === 'all' || card.dataset.category === activeFilter;
+      const textMatch = card.textContent.toLocaleLowerCase().includes(term);
+      const show = categoryMatch && textMatch;
+      card.hidden = !show;
+      if (show) visible++;
+    });
+    sections.forEach(section => {
+      section.hidden = ![...section.querySelectorAll('.app-card')].some(card => !card.hidden);
+    });
+    count.textContent = `${visible} ${visible === 1 ? 'activity' : 'activities'}`;
+    empty.style.display = visible ? 'none' : 'block';
+  }
+  filters.forEach(button => button.addEventListener('click', () => {
+    activeFilter = button.dataset.filter;
+    filters.forEach(item => item.setAttribute('aria-pressed', String(item === button)));
+    update();
+  }));
+  search.addEventListener('input', update);
+  update();
+</script>
+</body>
+</html>

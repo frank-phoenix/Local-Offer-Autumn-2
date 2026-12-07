@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Local Offer – Mental Health</title>
+<style>
+:root{--navy:#17365d;--blue:#dcecff;--pale:#f4f8ff;--ink:#18212b;--green:#dff5e5;--yellow:#fff1bf;--pink:#ffe1e7;--border:#b8c8da}
+*{box-sizing:border-box}
+body{margin:0;background:#eef3f8;color:var(--ink);font-family:Arial,Helvetica,sans-serif;font-size:18px;line-height:1.45}
+button,input,textarea{font:inherit}
+button{cursor:pointer}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:4px solid #f2a900;outline-offset:3px}
+header{background:var(--navy);color:white;padding:18px 16px;text-align:center}
+header h1{font-size:clamp(1.5rem,4vw,2.2rem);margin:0 0 4px}
+header p{margin:0;font-size:1rem}
+main{max-width:1050px;margin:0 auto;padding:18px}
+.panel{background:white;border-radius:18px;padding:20px;margin:0 0 18px;box-shadow:0 3px 12px #1b365014}
+h2{color:var(--navy);font-size:1.55rem;margin:0 0 10px}
+h3{font-size:1.2rem;margin:15px 0 8px}
+.small{font-size:.9rem;color:#3c4a58}
+.class-grid,.choice-grid,.session-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+button.tile,button.choice,button.session-btn{border:2px solid var(--border);background:#fff;border-radius:14px;padding:18px 12px;text-align:center;min-height:88px;color:var(--ink);font-weight:bold}
+button.tile{font-size:1.1rem}
+button.tile .emoji,button.choice .emoji{display:block;font-size:2rem;margin-bottom:5px}
+button.tile.selected,button.choice.selected,button.session-btn.active{border-color:var(--navy);background:var(--blue);box-shadow:inset 0 0 0 2px var(--navy)}
+button.primary{background:var(--navy);color:white;border:0;border-radius:12px;padding:13px 20px;font-weight:bold}
+button.secondary{background:white;border:2px solid var(--navy);color:var(--navy);border-radius:12px;padding:11px 16px;font-weight:bold}
+button:disabled{opacity:.45;cursor:not-allowed}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.topline{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+.badge{display:inline-block;background:var(--blue);border-radius:20px;padding:5px 11px;font-size:.85rem;font-weight:bold}
+.progress-wrap{height:12px;background:#d7e0e9;border-radius:20px;overflow:hidden;margin:10px 0}
+.progress{height:100%;background:#23834c;width:0;transition:width .3s}
+.task{border:2px solid #d7e2ed;border-radius:14px;padding:16px;margin:14px 0;background:#fbfdff}
+.task h3{margin-top:0}
+.feedback{min-height:28px;font-weight:bold;margin-top:10px}
+.good{color:#146b36}.try{color:#8b5200}
+.wordbank{background:#fff7d8;padding:12px;border-radius:10px;margin:8px 0}
+textarea,input[type=text]{width:100%;padding:12px;border:2px solid var(--border);border-radius:10px;background:white}
+input[type=checkbox]{width:22px;height:22px;vertical-align:middle}
+.check-row{display:block;padding:10px;background:white;border:1px solid var(--border);border-radius:10px;margin:7px 0}
+footer{text-align:center;padding:10px 16px 30px;color:#465565;font-size:.85rem}
+.hidden{display:none!important}
+.big-message{font-size:1.2rem;background:var(--green);padding:14px;border-radius:12px}
+.symbol{font-size:2.2rem;display:block}
+.session-nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0}
+.session-btn{padding:10px 6px!important;min-height:65px!important;font-size:.9rem}
+@media(max-width:600px){main{padding:10px}.panel{padding:15px}.class-grid,.choice-grid{grid-template-columns:1fr 1fr}.session-nav{grid-template-columns:repeat(2,minmax(0,1fr))}body{font-size:17px}}
+@media print{body{background:white;font-size:14px}header{background:white;color:black;border-bottom:2px solid black}.panel{box-shadow:none;border:1px solid #aaa;break-inside:avoid}button,.session-nav,#classScreen,#sessionScreen .topline button,footer{display:none!important}.hidden{display:none!important}main{max-width:none;padding:0}}
+</style>
+</head>
+<body>
+<header>
+  <h1>🌈 Local Offer: Mental Health</h1>
+  <p>Feelings • Wellbeing • Calming strategies • Getting help</p>
+</header>
+<main>
+<section id="classScreen" class="panel">
+  <h2>Choose your class</h2>
+  <p>Choose the version that is right for you. You can use pictures, pointing, AAC, speech, drawing or writing.</p>
+  <div class="class-grid" id="classChoices">
+    <button class="tile" data-class="P1"><span class="emoji">🟡</span>P1 – Darren's Class<span class="small"><br>Picture choices • high support</span></button>
+    <button class="tile" data-class="P2"><span class="emoji">🔵</span>P2 – Frank's Class<span class="small"><br>Early literacy • matching</span></button>
+    <button class="tile" data-class="P3"><span class="emoji">🟢</span>P3 – Mo's Class<span class="small"><br>Simple sentences • word bank</span></button>
+    <button class="tile" data-class="P4"><span class="emoji">🟣</span>P4 – Elena's Class<span class="small"><br>Written answers • scenarios</span></button>
+  </div>
+  <div class="row" style="margin-top:16px"><button id="startBtn" class="primary" disabled>Start activities ▶</button></div>
+</section>
+
+<section id="sessionScreen" class="hidden">
+  <div class="panel">
+    <div class="topline">
+      <div><span id="classBadge" class="badge"></span> <span id="scoreBadge" class="badge">⭐ Stars: 0</span></div>
+      <button id="changeClass" class="secondary">Change class</button>
+    </div>
+    <div class="session-nav" id="sessionNav"></div>
+    <div class="progress-wrap" aria-label="Session progress"><div id="progress" class="progress"></div></div>
+    <div class="topline">
+      <div><h2 id="sessionTitle"></h2><div id="sessionAim" class="small"></div></div>
+      <div class="row"><button id="readBtn" class="secondary">🔊 Read aloud</button><button id="stopReadBtn" class="secondary">■ Stop</button></div>
+    </div>
+  </div>
+  <div id="tasks" class="panel"></div>
+  <div class="panel">
+    <h3>🌟 How did I do?</h3>
+    <p>Choose how you completed today's activities.</p>
+    <div class="choice-grid" id="supportChoices">
+      <button class="choice" data-support="Independent"><span class="emoji">🌟</span>Independent</button>
+      <button class="choice" data-support="Prompted"><span class="emoji">👀</span>With a prompt</button>
+      <button class="choice" data-support="Supported"><span class="emoji">🤝</span>With support</button>
+      <button class="choice" data-support="Not yet"><span class="emoji">🌱</span>Practise again</button>
+    </div>
+    <div id="supportFeedback" class="feedback" aria-live="polite"></div>
+    <div class="row" style="margin-top:14px">
+      <button id="prevBtn" class="secondary">← Previous session</button>
+      <button id="nextBtn" class="primary">Next session →</button>
+      <button id="summaryBtn" class="secondary">🏁 My summary</button>
+    </div>
+  </div>
+</section>
+
+<section id="summaryScreen" class="hidden">
+ <div class="panel">
+  <h2>🏆 My Mental Health Learning Summary</h2>
+  <p id="summaryIntro"></p>
+  <div id="summaryContent"></div>
+  <div class="row" style="margin-top:16px">
+    <button id="printBtn" class="primary">🖨️ Print / Save as PDF</button>
+    <button id="backBtn" class="secondary">← Back to activities</button>
+    <button id="homeBtn" class="secondary">Choose another class</button>
+  </div>
+  <p class="small">Tip: choose Print, then select “Save as PDF” in your browser. Progress stays in this page until it is refreshed or closed.</p>
+ </div>
+</section>
+</main>
+<footer>Use fictional situations if preferred. Students can communicate in their own way and may choose not to discuss personal feelings. This is a learning resource, not a diagnostic tool.</footer>
+<script>
+const sessions = [
+ {title:"1. What Is Mental Health?",aim:"I can explore what helps people feel well.",prompt:"Choose things that can help a person feel good.",items:[
+  {type:"pick",q:"Which activity might help someone feel good?",opts:["🎵 Listen to music","🛌 Have a rest","🚶 Go for a walk","🗣️ Talk to someone"],multi:true,correct:[0,1,2,3],feedback:"Many different things can support wellbeing. What helps is different for each person."},
+  {type:"scenario",q:"Sam feels tired after a busy day. What could Sam do?",opts:["🛌 Have a quiet break","🗣️ Tell a trusted person","🏃 Keep going even if unwell"],correct:[0,1],feedback:"A break or asking a trusted person for help can be useful."},
+  {type:"reflect",q:"Choose or tell someone one thing that helps you feel good.",placeholder:"I like…"}
+ ]},
+ {title:"2. Understanding My Feelings",aim:"I can identify or communicate a feeling.",prompt:"Feelings can be shown with words, pictures, signs, AAC or actions.",items:[
+  {type:"pick",q:"Choose a feeling. There is no wrong answer about how you feel.",opts:["😊 Happy","😢 Sad","😟 Worried","😌 Calm","😴 Tired"],multi:false,correct:null,feedback:"Thank you for sharing your choice. All feelings are okay."},
+  {type:"scenario",q:"Alex is smiling and laughing with a friend. How might Alex feel?",opts:["😊 Happy","😢 Sad","😴 Tired"],correct:[0],feedback:"Alex might feel happy. We cannot always know how another person feels, so we can ask."},
+  {type:"scenario",q:"Mina is in a noisy room and covers her ears. What might help?",opts:["🔇 Find a quieter place or ask for a break","🗣️ Tell a trusted person","🙉 Ignore how she feels"],correct:[0,1],feedback:"A quieter place or support from a trusted person may help Mina."}
+ ]},
+ {title:"3. What Helps Me Feel Good?",aim:"I can choose an activity that supports my wellbeing.",prompt:"People enjoy different things. Choose what works for you.",items:[
+  {type:"pick",q:"Choose activities you enjoy or would like to try.",opts:["🎵 Music","🎨 Art or making","🌳 Walk outside","🧘 Quiet time","🧸 Sensory object","👥 Talk to someone"],multi:true,correct:null,feedback:"Good choosing. Different activities help different people."},
+  {type:"pick",q:"Which could be a wellbeing activity?",opts:["🎨 Drawing","🌿 Spending time in nature","🛌 Resting when tired","🤝 Talking to someone"],multi:true,correct:[0,1,2,3],feedback:"These can all support wellbeing. Your own preferences matter."},
+  {type:"reflect",q:"My favourite activity is…",placeholder:"I like…"}
+ ]},
+ {title:"4. When I Feel Worried or Upset",aim:"I can choose a strategy that may help me feel calmer.",prompt:"If something feels too much, you can ask for support or a break.",items:[
+  {type:"scenario",q:"A busy shop feels too loud. What could you do?",opts:["🙋 Ask for a break","🔇 Use ear defenders if available","🗣️ Tell a trusted person","😣 Keep going without support"],correct:[0,1,2],feedback:"Asking for a break or support is a safe choice. You do not have to manage alone."},
+  {type:"pick",q:"Choose a calming strategy you could try.",opts:["🧸 Use a sensory item","🎵 Listen to music","🌿 Go somewhere quieter","🙋 Ask for help"],multi:true,correct:null,feedback:"You can choose a strategy that suits you. Some strategies may not suit everyone."},
+  {type:"reflect",q:"I can ask for a…",placeholder:"break / help / quiet space…"}
+ ]},
+ {title:"5. Who Can Help Me?",aim:"I can identify a trusted person and communicate that I need help.",prompt:"A trusted person can listen and help you find support.",items:[
+  {type:"pick",q:"Who could you ask for help?",opts:["👩‍🏫 College staff","🏠 Family or trusted adult","🧑‍🤝‍🧑 Support worker","🧑‍⚕️ Health professional"],multi:true,correct:null,feedback:"Choose a person you trust. The right person can depend on the problem."},
+  {type:"scenario",q:"You feel worried at college. What could you do?",opts:["🗣️ Tell a trusted member of staff","🪧 Show a help symbol or AAC message","🤐 Keep it secret even if you need help"],correct:[0,1],feedback:"You can use speech, signs, symbols or AAC to ask for help."},
+  {type:"pick",q:"Choose a phrase you could use.",opts:["🗣️ Help please","💬 I feel worried","🗣️ Can I talk to you?"],multi:true,correct:null,feedback:"These are useful ways to communicate a need. You can also use your own words or symbols."}
+ ]},
+ {title:"6. Looking After My Mental Health",aim:"I can identify what helps me and who can support me.",prompt:"Bring together a feeling, a helpful activity and a trusted person.",items:[
+  {type:"pick",q:"Choose one feeling you can recognise.",opts:["😊 Happy","😢 Sad","😟 Worried","😌 Calm","😴 Tired"],multi:false,correct:null,feedback:"You can notice and communicate feelings in your own way."},
+  {type:"pick",q:"Choose something that may help you.",opts:["🎵 Music","🛌 A break","🌳 A walk","🧸 A sensory item","🗣️ Talk to someone"],multi:true,correct:null,feedback:"Your wellbeing plan can include things that work for you."},
+  {type:"reflect",q:"My wellbeing plan: When I feel…, I can… and I can ask… for help.",placeholder:"Write, draw, dictate or use AAC"}
+ ]}
+];
+const classNames={P1:"P1 – Darren's Class",P2:"P2 – Frank's Class",P3:"P3 – Mo's Class",P4:"P4 – Elena's Class"};
+const classDescriptions={
+ P1:"Picture-led • high support • point, use eye gaze, AAC, signs or objects.",
+ P2:"Early literacy • simple choices • matching and short phrases.",
+ P3:"Emergent readers • word banks • simple sentences and supported writing.",
+ P4:"Near Level 1 • written answers • scenarios and reflection."
+};
+let chosenClass=null,currentSession=0,stars=0,answers={},support={};
+const $=id=>document.getElementById(id);
+function chooseClass(c){chosenClass=c;document.querySelectorAll("#classChoices .tile").forEach(b=>b.classList.toggle("selected",b.dataset.class===c));$("startBtn").disabled=false}
+document.querySelectorAll("#classChoices .tile").forEach(b=>b.addEventListener("click",()=>chooseClass(b.dataset.class)));
+$("startBtn").addEventListener("click",()=>{if(!chosenClass)return;$("classScreen").classList.add("hidden");$("summaryScreen").classList.add("hidden");$("sessionScreen").classList.remove("hidden");$("classBadge").textContent=classNames[chosenClass];buildNav();renderSession(0)});
+$("changeClass").addEventListener("click",()=>{$("sessionScreen").classList.add("hidden");$("summaryScreen").classList.add("hidden");$("classScreen").classList.remove("hidden")});
+function buildNav(){$("sessionNav").innerHTML="";sessions.forEach((s,i)=>{const b=document.createElement("button");b.className="session-btn";b.textContent=s.title;b.classList.toggle("active",i===currentSession);b.addEventListener("click",()=>renderSession(i));$("sessionNav").appendChild(b)})}
+function renderSession(i){currentSession=Math.max(0,Math.min(sessions.length-1,i));const s=sessions[currentSession];$("sessionTitle").textContent=s.title;$("sessionAim").textContent="Learning aim: "+s.aim+"  "+classDescriptions[chosenClass];$("tasks").innerHTML="";$("supportFeedback").textContent="";document.querySelectorAll("[data-support]").forEach(b=>b.classList.toggle("selected",support[currentSession]===b.dataset.support));$("scoreBadge").textContent="⭐ Stars: "+stars;$("progress").style.width=(Object.keys(support).length/6*100)+"%";buildNav();s.items.forEach((item,idx)=>renderTask(item,idx));$("prevBtn").disabled=currentSession===0;$("nextBtn").textContent=currentSession===5?"Finish sessions →":"Next session →";$("nextBtn").disabled=false;window.scrollTo({top:0,behavior:"smooth"})}
+function renderTask(item,idx){const box=document.createElement("div");box.className="task";const title=document.createElement("h3");title.textContent="Task "+(idx+1);box.appendChild(title);const q=document.createElement("p");q.textContent=item.q;box.appendChild(q);
+ if(item.type==="pick"||item.type==="scenario"){
+  const grid=document.createElement("div");grid.className="choice-grid";
+  item.opts.forEach((opt,j)=>{const b=document.createElement("button");b.className="choice";b.innerHTML=opt.split(" ").length>1?escapeHtml(opt):escapeHtml(opt);b.setAttribute("aria-pressed","false");const key=`${currentSession}-${idx}`;const selected=(answers[key]||[]).includes(j);b.classList.toggle("selected",selected);b.setAttribute("aria-pressed",selected?"true":"false");b.addEventListener("click",()=>{let arr=answers[key]||[];if(item.multi||item.correct&&item.correct.length>1){arr=arr.includes(j)?arr.filter(x=>x!==j):[...arr,j]}else{arr=[j]}answers[key]=arr;grid.querySelectorAll("button").forEach((el,k)=>{const on=arr.includes(k);el.classList.toggle("selected",on);el.setAttribute("aria-pressed",on?"true":"false")});feedback.textContent="Your choice: "+arr.map(k=>item.opts[k]).join(", ");feedback.className="feedback";});grid.appendChild(b)});box.appendChild(grid);
+  const controls=document.createElement("div");controls.className="row";controls.style.marginTop="10px";const check=document.createElement("button");check.className="primary";check.textContent="Check / celebrate ⭐";const feedback=document.createElement("div");feedback.className="feedback";feedback.setAttribute("aria-live","polite");check.addEventListener("click",()=>{const arr=answers[`${currentSession}-${idx}`]||[];if(!arr.length){feedback.textContent="Choose an answer first. You can point or ask someone to help.";feedback.className="feedback try";return}
+    if(item.correct===null){feedback.textContent=item.feedback;feedback.className="feedback good";awardStar(`${currentSession}-${idx}`);return}
+    const expected=item.correct.slice().sort().join(","),actual=arr.slice().sort().join(",");if(expected===actual){feedback.textContent="🌟 Great choosing! "+item.feedback;feedback.className="feedback good";awardStar(`${currentSession}-${idx}`)}else{feedback.textContent="Good try! Think about which choices are safe or helpful, then try again. "+item.feedback;feedback.className="feedback try"}
+  });controls.appendChild(check);box.appendChild(controls);box.appendChild(feedback);
+ } else {
+  const input=document.createElement("textarea");input.rows=3;input.placeholder=item.placeholder||"Write, draw, dictate or use AAC…";input.value=answers[`${currentSession}-${idx}-text`]||"";input.addEventListener("input",()=>answers[`${currentSession}-${idx}-text`]=input.value);box.appendChild(input);
+  const b=document.createElement("button");b.className="primary";b.style.marginTop="10px";b.textContent="Save my idea 🌟";const feedback=document.createElement("div");feedback.className="feedback";b.addEventListener("click",()=>{if(!input.value.trim()){feedback.textContent="You can write, draw, dictate or use AAC to share an idea. It is okay to ask for help.";feedback.className="feedback try"}else{feedback.textContent="🌟 Thank you for sharing your idea!";feedback.className="feedback good";awardStar(`${currentSession}-${idx}`)}});box.appendChild(b);box.appendChild(feedback);
+ }
+ $("tasks").appendChild(box)
+}
+function awardStar(key){if(!answers["star-"+key]){answers["star-"+key]=true;stars++;$("scoreBadge").textContent="⭐ Stars: "+stars}}
+function escapeHtml(str){return String(str).replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]))}
+document.querySelectorAll("[data-support]").forEach(b=>b.addEventListener("click",()=>{support[currentSession]=b.dataset.support;document.querySelectorAll("[data-support]").forEach(x=>x.classList.toggle("selected",x===b));$("supportFeedback").textContent="Progress saved: "+b.dataset.support+"."; $("supportFeedback").className="feedback good";$("progress").style.width=(Object.keys(support).length/6*100)+"%"}));
+$("prevBtn").addEventListener("click",()=>renderSession(currentSession-1));
+$("nextBtn").addEventListener("click",()=>{if(currentSession<5)renderSession(currentSession+1);else showSummary()});
+$("summaryBtn").addEventListener("click",showSummary);
+function showSummary(){$("sessionScreen").classList.add("hidden");$("summaryScreen").classList.remove("hidden");$("summaryIntro").textContent=classNames[chosenClass]+" • Stars earned: "+stars+" / 18";let html="<h3>Session progress</h3><ul>";sessions.forEach((s,i)=>{html+="<li><b>"+escapeHtml(s.title)+"</b> — "+escapeHtml(support[i]||"Not recorded")+"</li>"});html+="</ul><h3>My responses</h3>";sessions.forEach((s,i)=>{html+="<h4>"+escapeHtml(s.title)+"</h4><ul>";s.items.forEach((it,j)=>{let val=answers[`${i}-${j}`];let txt=answers[`${i}-${j}-text`];let response=txt?escapeHtml(txt):(val&&val.length?val.map(k=>escapeHtml(it.opts[k])).join(", "):"Not recorded");html+="<li>"+escapeHtml(it.q)+"<br><span>"+response+"</span></li>"});html+="</ul>"});$("summaryContent").innerHTML=html}
+$("printBtn").addEventListener("click",()=>window.print());
+$("backBtn").addEventListener("click",()=>{$("summaryScreen").classList.add("hidden");$("sessionScreen").classList.remove("hidden");renderSession(currentSession)});
+$("homeBtn").addEventListener("click",()=>{$("summaryScreen").classList.add("hidden");$("sessionScreen").classList.add("hidden");$("classScreen").classList.remove("hidden")});
+$("readBtn").addEventListener("click",()=>{if(!("speechSynthesis"in window)){alert("Read aloud is not available in this browser.");return}speechSynthesis.cancel();const txt=$("sessionTitle").textContent+". "+$("sessionAim").textContent+" "+$("tasks").innerText;const u=new SpeechSynthesisUtterance(txt);u.rate=.85;speechSynthesis.speak(u)});
+$("stopReadBtn").addEventListener("click",()=>{if("speechSynthesis"in window)speechSynthesis.cancel()});
+</script>
+</body>
+</html>

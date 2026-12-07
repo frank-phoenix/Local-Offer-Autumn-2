@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Local Offer – Mental Health (Elena’s Class)</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+:root{--bg:#EAF6FB;--card:#fff;--ink:#2B2B2B;--teal:#2493B0;--gold:#F2B134;--ok:#1E9E4A;--soft:#FFF8E1;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#10222A;--card:#1C3640;--ink:#F3F3F3;--teal:#5CC4E0;--soft:#3A3320;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#10222A;--card:#1C3640;--ink:#F3F3F3;--teal:#5CC4E0;--soft:#3A3320;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Verdana","DejaVu Sans",Arial,sans-serif;min-height:100vh;-webkit-tap-highlight-color:transparent}
+.wrap{max-width:900px;margin:0 auto;padding:12px}
+h1{font-size:clamp(24px,5vw,38px);color:var(--teal);margin:8px 0;text-align:center}
+.top{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:var(--card);border:3px solid var(--teal);border-radius:18px;padding:8px 12px;position:sticky;top:env(safe-area-inset-top,0px);z-index:5}
+.pill{font-size:22px;font-weight:700;padding:6px 14px;border-radius:30px;background:var(--soft);border:2px solid var(--gold)}
+.bar{flex:1;min-width:120px;height:16px;border-radius:10px;background:#ccd;overflow:hidden}.bar i{display:block;height:100%;background:var(--teal);width:0;transition:width .5s}
+button{font:inherit;color:inherit;cursor:pointer}
+.btn{font-size:24px;font-weight:700;padding:14px 22px;border-radius:20px;border:4px solid var(--teal);background:var(--card);min-height:64px}
+.btn:active,.opt:active,.s:active{transform:scale(.95)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:16px;margin:16px 0}
+.s{background:var(--card);border:5px solid var(--teal);border-radius:26px;padding:16px;font-size:22px;font-weight:700;min-height:170px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px}
+.s b{font-size:64px;line-height:1}.s small{font-size:15px;font-weight:400}.s.done{border-color:var(--ok);background:var(--soft)}
+.opt{font-size:30px;background:var(--card);border:6px solid var(--teal);border-radius:30px;min-height:200px;font-size:30px;font-weight:700;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:10px;transition:transform .15s}
+.opt b{font-size:clamp(70px,16vw,110px);line-height:1}
+.opt.no{opacity:.35;animation:shake .4s}.opt.yes{border-color:var(--ok);background:var(--soft);animation:pop .6s}
+.q{text-align:center;margin:14px 0}.q .big{font-size:clamp(70px,14vw,110px);animation:bob 2s infinite}.q p{font-size:clamp(24px,5vw,36px);font-weight:700;margin:4px 0}
+.names{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px}.names .btn{font-size:20px}
+.dots{display:flex;gap:8px;justify-content:center;margin:10px}.dots i{width:18px;height:18px;border-radius:50%;background:#ccd}.dots i.on{background:var(--teal)}.dots i.d{background:var(--ok)}
+#ov{position:fixed;inset:0;display:none;align-items:center;justify-content:center;z-index:20;pointer-events:none;font-size:clamp(44px,12vw,90px);font-weight:900;color:var(--ok);text-shadow:0 4px 0 #fff,0 0 20px #fff;animation:pop .8s}
+.c{position:fixed;top:-60px;font-size:34px;z-index:19;animation:fall linear forwards;pointer-events:none}
+table{width:100%;border-collapse:collapse;background:var(--card);border-radius:12px;overflow:hidden}td,th{padding:8px 10px;border-bottom:2px solid var(--bg);text-align:left;font-size:18px}th{background:var(--teal);color:#fff}
+.row{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin:14px 0}
+@keyframes shake{25%{transform:translateX(-10px)}75%{transform:translateX(10px)}}
+@keyframes pop{0%{transform:scale(.6)}60%{transform:scale(1.15)}100%{transform:scale(1)}}
+@keyframes bob{50%{transform:translateY(-10px)}}
+@keyframes fall{to{transform:translateY(115vh) rotate(540deg)}}
+@media print{.noprint{display:none!important}.top{position:static}body{background:#fff}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+.tx{font:inherit;font-size:28px;padding:16px;border-radius:20px;border:5px solid var(--teal);width:100%;margin:10px 0;background:var(--card);color:var(--ink)}</style></head><body><div class="wrap" id="app"></div><div id="ov"></div>
+<script>
+const E={true:['✅','TRUE'],false:['❌','FALSE'],calm:['😌','calm'],excited:['🤩','excited'],unwell:['🤒','unwell'],listen:['👂','listen'],hobby:['🎮','hobbies'],happy:['😀','happy'],sad:['😢','sad'],worried:['😟','worried'],tired:['😴','tired'],angry:['😠','angry'],music:['🎵','music'],walk:['🚶','walking'],rest:['🛏️','resting'],talk:['💬','talking'],exercise:['🏋️','exercise'],art:['🎨','art'],nature:['🌳','nature'],friends:['🧑‍🤝‍🧑','friends'],body:['🏃','body'],mind:['🧠','mind'],help:['🙋','ask for help'],headphones:['🎧','listen to music'],brk:['⏸️','break'],sensory:['🧸','sensory toy'],quiet:['🏠','quiet place'],family:['👨‍👩‍👧','family'],staff:['🧑‍🏫','college staff'],support:['🦺','support worker'],thanks:['🙏','thank you'],yes:['👍','I like it'],no:['👎','not for me']};
+const Q=(t,big,opts,ans,w,inp)=>({t,big,opts:opts||[],ans,w,inp});
+const FS=k=>[k,'I feel '+k],F6=['happy','sad','worried','calm','tired','angry'].map(FS),PPL=['family','staff','friends','support'],ACT=['music','walk','rest','talk','art','nature'];
+const SC3=[['help','I can ask for help'],['brk','I need a break'],['quiet','I can go somewhere quiet']];
+const YN=[['yes','I enjoy this'],['no','I do not enjoy this']],TF=['true','false'],N=(a,b,c)=>[a,b,c].map(n=>['n'+n,''+n,['0️⃣','1️⃣','2️⃣','3️⃣','4️⃣','5️⃣','6️⃣','7️⃣','8️⃣','9️⃣'][n]]);
+const S=[
+{n:'Understanding mental health',e:'🧠',q:[Q('How do I feel today?','🙂',F6),Q('Write or tell us: Today I feel… because…','✍️',0,0,0,1),Q('Mental health is about how we feel and think. Everyone has mental health. TRUE or FALSE?','🧠',TF,'true'),Q('Only some people have mental health. TRUE or FALSE?','🧠',TF,'false'),Q('Looking after my body can help my mind. TRUE or FALSE?','🏃',TF,'true'),Q('Which activities help me feel good?','👍',ACT),Q('Which other activity helps me feel good?','👍',ACT)]},
+{n:'Recognising emotions',e:'😀',q:[Q('Which word matches?','😠',['angry','excited','worried'],'angry',1),Q('Which word matches?','🤩',['calm','excited','tired'],'excited',1),Q('Which word matches?','😟',['sad','worried','happy'],'worried',1),Q('Body language: arms crossed and frowning. How do they feel?','🙅',['angry','happy','calm'],'angry'),Q('Body language: jumping with arms up and smiling. How do they feel?','🙌',['excited','tired','sad'],'excited'),Q('Body language: hands on head, looking nervous. How do they feel?','😰',['worried','calm','happy'],'worried'),Q('Tell someone how I feel','🗣️',[['happy','I feel happy'],['worried','I feel worried'],['brk','I need a break']]),Q('Write or tell us a word for how you feel now.','✍️',0,0,0,1)]},
+{n:'Activities that support my wellbeing',e:'🎵',q:[Q('What makes me feel good?','🤔',['music','art']),Q('What makes me feel good?','🤔',['exercise','nature']),Q('What makes me feel good?','🤔',['hobby','friends']),Q('Music: do I enjoy this?','🎵',YN),Q('Exercise: do I enjoy this?','🏋️',YN),Q('Art: do I enjoy this?','🎨',YN),Q('Nature: do I enjoy this?','🌳',YN),Q('Spending time with others: do I enjoy this?','🧑‍🤝‍🧑',YN),Q('My board: what helps me RELAX?','☁️',['nature','music','rest','art']),Q('My board: what makes me HAPPY?','☀️',['friends','exercise','hobby','music']),Q('Write or tell us: my favourite feel-good thing is… because…','✍️',0,0,0,1),Q('I do 3 feel-good activities on Monday and 2 on Tuesday. How many altogether?','➕',N(4,5,6),'n5')]},
+{n:'Difficult feelings and ways to cope',e:'🧸',q:[Q('You are in a noisy place. How might you feel?','🔊',['worried','angry','tired','sad']),Q('You miss the bus. How might you feel?','🚌',['sad','angry','worried','tired']),Q('Your routine changes. How might you feel?','📅',['worried','sad','angry','calm']),Q('You feel tired. How might you feel?','😴',['sad','angry','worried','tired']),Q('Ways to feel calm. Tap one to try.','🌈',['help','headphones','brk','sensory','quiet']),Q('The canteen is too loud. What could help?','🔊',['quiet','headphones','sensory','help']),Q('I feel worried. I can…','😟',SC3),Q('I feel overwhelmed. I can…','😵',SC3),Q('Write or tell us: I feel… I can…','✍️',0,0,0,1)]},
+{n:'Finding support',e:'🤝',q:[Q('Who can help me?','🤝',PPL),Q('I feel worried. Who can help?','😟',PPL),Q('I feel unwell. Who can help?','🤒',PPL),Q('I have a problem. Who can help?','⚠️',PPL),Q('I need someone to listen. Who can help?','👂',PPL),Q('Say: Help please','🙋',[['help','Help please']]),Q('Say: I feel sad','😢',[['sad','I feel sad']]),Q('Say: I need to talk','💬',[['talk','I need to talk']]),Q('Role-play 1: who will I ask?','🎭',PPL),Q('Role-play 2: I say…','🙋',[['help','Help please'],['thanks','Thank you']],'help'),Q('Role-play 3: someone offers help. I…','👂',[['listen','listen carefully'],['brk','walk away']],'listen'),Q('Role-play 4: then I say…','🙏',[['thanks','Thank you'],['no','Go away']],'thanks'),Q('Write or tell us: who can I ask at college and at home?','✍️',0,0,0,1)]},
+{n:'Putting it all together',e:'🏅',q:[Q('Which word matches?','😴',['calm','tired','excited'],'tired',1),Q('Which word matches?','😢',['sad','worried','happy'],'sad',1),Q('Having a break helps me feel calm. TRUE or FALSE?','⏸️',TF,'true'),Q('What helps me feel good?','💖',ACT),Q('My plan: how I feel today','🙂',F6),Q('My plan: what helps me','💖',ACT),Q('My plan: who helps me','🤝',PPL),Q('Write or tell us: My Wellbeing Plan. I feel… I can… I ask…','✍️',0,0,0,1),Q('A busy shop feels too much. What can I do?','🛍️',SC3),Q('I am worried about my journey. What can I do?','🗺️',SC3),Q('I need a break during an activity.','⏸️',SC3),Q('Celebrate! Tap what I can do.','🏅',[['happy','I can show my feelings'],['music','I know what helps me'],['help','I can ask someone for help']])]}
+];
+let st={name:'',s:-1,i:0,stars:0,ans:[],t0:0,done:{}},tm,sound=true;
+const $=id=>document.getElementById(id),app=$('app');
+const info=o=>typeof o==='string'?{k:o,l:E[o][1],e:E[o][0]}:{k:o[0],l:o[1],e:o[2]||E[o[0]][0]};
+function say(t){if(!sound||!window.speechSynthesis)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='en-GB';u.rate=.85;speechSynthesis.speak(u)}catch(e){}}
+function beep(){if(!sound)return;try{const a=new(window.AudioContext||window.webkitAudioContext)();[523,659,784].forEach((f,i)=>{const o=a.createOscillator(),g=a.createGain();o.frequency.value=f;o.connect(g);g.connect(a.destination);g.gain.setValueAtTime(.15,a.currentTime+i*.12);g.gain.exponentialRampToValueAtTime(.001,a.currentTime+i*.12+.2);o.start(a.currentTime+i*.12);o.stop(a.currentTime+i*.12+.2)})}catch(e){}}
+function confetti(n=28){const em=['⭐','🎉','🌟','💖','🎈','✨'];for(let i=0;i<n;i++){const s=document.createElement('span');s.className='c';s.textContent=em[i%em.length];s.style.left=Math.random()*100+'vw';s.style.animationDuration=(2+Math.random()*2)+'s';s.style.animationDelay=Math.random()*.4+'s';document.body.appendChild(s);setTimeout(()=>s.remove(),4500)}}
+function praise(){const p=['Well done!','Great!','Brilliant!','Super!','Fantastic!'];const o=$('ov');o.textContent='⭐ '+p[Math.floor(Math.random()*p.length)];o.style.display='flex';o.style.animation='none';o.offsetHeight;o.style.animation='';setTimeout(()=>o.style.display='none',1100);confetti();beep()}
+const fmt=s=>String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');
+const secs=()=>Math.floor((Date.now()-st.t0)/1000);
+function tick(){const s=secs();const e=$('tm'),b=$('bar');if(e)e.textContent='⏱ '+fmt(s);if(b)b.style.width=Math.min(100,s/9)+'%'}
+function home(){clearInterval(tm);st.s=-1;
+if(!st.name){app.innerHTML='<h1>🔥 Phoenix College<br>Local Offer – Mental Health</h1><p style="text-align:center;font-size:26px;font-weight:700">Elena’s Class. Who are you? Tap your name.</p><div class="names">'+['Ibrahim Ahmed Kha','Chirag Sagar','Riha Akter','Francois Pollimis','Yousef Rahman','Labib Khan','Yacqoup Ali','Ibrahim Mahamud','Joe Walsh','Khadija Belal','Hajera Khanom'].map(n=>`<button class="btn" data-n="${n}">${n}</button>`).join('')+'</div>';
+app.querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>{st.name=b.dataset.n;say('Hello '+st.name.split(' ')[0]);home()});return}
+app.innerHTML=`<h1>Hello ${st.name.split(' ')[0]}! 👋</h1><p style="text-align:center;font-size:24px;font-weight:700">Tap a picture to start.</p><div class="grid">${S.map((x,i)=>`<button class="s ${st.done[i]?'done':''}" data-i="${i}"><b>${x.e}</b>${i+1}. ${x.n}<small>${st.done[i]?'⭐ '+st.done[i]+' stars':'15 minutes'}</small></button>`).join('')}</div><div class="row"><button class="btn" id="snd">${sound?'🔊 Sound on':'🔇 Sound off'}</button><button class="btn" id="chg">🔄 Change name</button></div>`;
+app.querySelectorAll('.s').forEach(b=>b.onclick=()=>start(+b.dataset.i));
+$('snd').onclick=()=>{sound=!sound;home()};$('chg').onclick=()=>{st.name='';st.done={};home()}}
+function start(i){st.s=i;st.i=0;st.stars=0;st.ans=[];st.t0=Date.now();clearInterval(tm);tm=setInterval(tick,1000);ask()}
+function ask(){const sc=S[st.s],q=sc.q[st.i];
+const body=q.inp?`<input id="tx" class="tx" maxlength="90" placeholder="Type here, or tell your helper"><div class="row"><button class="btn" id="go">✔️ Done</button></div>`:q.opts.map(o=>{const x=info(o);return `<button class="opt" data-k="${x.k}" data-l="${x.l}">${q.w?'':'<b>'+x.e+'</b>'}${x.l}</button>`}).join('');
+app.innerHTML=`<div class="top"><button class="btn" id="h" style="min-height:52px;padding:6px 16px">🏠</button><span class="pill" id="tm">⏱ ${fmt(secs())}</span><div class="bar"><i id="bar"></i></div><span class="pill">⭐ ${st.stars}</span></div>
+<div class="q"><div class="big">${q.big}</div><p>${q.t}</p></div><div class="${q.inp?'':'grid'}" id="g">${body}</div>
+<div class="dots">${sc.q.map((_,j)=>`<i class="${j<st.i?'d':j==st.i?'on':''}"></i>`).join('')}</div>`;
+$('h').onclick=home;tick();say(q.t);
+const good=l=>{st.stars++;st.ans.push([q.t,l]);say(l);praise();setTimeout(()=>{st.i++;st.i<sc.q.length?ask():summary()},1500)};
+if(q.inp){$('go').onclick=()=>{$('go').disabled=true;good($('tx').value.trim()||'(told / signed)')};return}
+document.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{const k=b.dataset.k;
+if(q.ans&&k!==q.ans){b.classList.add('no');b.disabled=true;say('Try again');return}
+document.querySelectorAll('.opt').forEach(x=>x.disabled=true);b.classList.add('yes');good(b.dataset.l)})}
+function summary(){clearInterval(tm);const sc=S[st.s],t=secs();st.done[st.s]=st.stars;
+app.innerHTML=`<h1>🎉 Well done ${st.name.split(' ')[0]}! 🎉</h1><div class="row"><span class="pill">${sc.e} ${sc.n}</span><span class="pill">⭐ ${st.stars} / ${sc.q.length}</span><span class="pill">⏱ ${fmt(t)}</span></div>
+<table><tr><th>Question</th><th>My answer</th></tr>${st.ans.map(a=>`<tr><td>${a[0]}</td><td><b>${a[1]}</b></td></tr>`).join('')}</table>
+<div class="row noprint"><button class="btn" id="pdf">📄 Save as PDF</button><button class="btn" id="shot">📸 Screenshot</button><button class="btn" id="next">🏠 Home</button></div><p id="msg" class="noprint" style="text-align:center;font-size:20px;font-weight:700"></p>`;
+say('Well done '+st.name.split(' ')[0]+'. You got '+st.stars+' stars.');confetti(50);beep();
+$('next').onclick=home;
+$('shot').onclick=()=>{document.querySelectorAll('.noprint').forEach(e=>e.style.visibility='hidden');confetti(20);setTimeout(()=>{document.querySelectorAll('.noprint').forEach(e=>e.style.visibility='');$('msg').textContent='📸 Did you take a screenshot?'},7000);alert('Take your screenshot now! 📸')};
+$('pdf').onclick=async()=>{try{const {jsPDF}=window.jspdf;const d=new jsPDF();let y=20;d.setFontSize(18);d.text('Phoenix College - Local Offer: Mental Health',15,y);y+=10;d.setFontSize(12);d.text("Elena's Class (P4)",15,y);y+=8;d.text('Name: '+st.name,15,y);y+=7;d.text('Date: '+new Date().toLocaleDateString('en-GB'),15,y);y+=7;d.text('Session: '+sc.n,15,y);y+=7;d.text('Stars: '+st.stars+' / '+sc.q.length+'    Time: '+fmt(t),15,y);y+=11;d.setFontSize(11);
+st.ans.forEach(a=>{if(y>275){d.addPage();y=20}const l=d.splitTextToSize(a[0]+'  ->  '+a[1],180);d.text(l,15,y);y+=l.length*6+2});
+const blob=d.output('blob');const dl=await claude.use('downloads');
+if(dl){await dl.save({filename:'Mental_Health_'+st.name.replace(/ /g,'_')+'_Session'+(st.s+1)+'.pdf',data:blob})}else{window.print()}}catch(e){$('msg').textContent=e&&e.code==='declined'?'':'Please use the Print option instead.';if(!e||e.code!=='declined')window.print()}};}
+home();
+</script></body></html>

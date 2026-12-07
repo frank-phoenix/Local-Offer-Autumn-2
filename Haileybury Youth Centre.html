@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Travel Training Quiz</title>
+<style>
+:root{--ink:#0b1b3a;--bg:#fffbe6;--blue:#0a58ca;--green:#0b7a3b;--orange:#c75a00}
+*{box-sizing:border-box}
+html{font-size:26px}
+body{margin:0;font-family:"Atkinson Hyperlegible",Verdana,Arial,sans-serif;font-weight:700;background:var(--bg);color:var(--ink);text-align:center;font-size:1rem;line-height:1.35}
+#bar{position:sticky;top:0;z-index:5;display:flex;gap:12px;justify-content:space-around;align-items:center;background:var(--ink);color:#fff;padding:10px;font-size:1.1rem;flex-wrap:wrap}
+#bar[hidden]{display:none}
+#prog{flex:1 1 100%;height:18px;background:#fff3;border-radius:9px;overflow:hidden}
+#pf{height:100%;width:0;background:#ffd400;transition:width .5s}
+main{max-width:900px;margin:0 auto;padding:16px}
+.card{background:#fff;border:6px solid var(--ink);border-radius:28px;padding:20px;animation:pop .5s}
+.big{font-size:5rem;line-height:1.1}
+h1{font-size:1.7rem;margin:.2em 0}h2{font-size:1.5rem;margin:.3em 0}
+button,input{font:inherit;font-size:1rem}
+button{cursor:pointer;border:5px solid var(--ink);border-radius:22px;background:#fff;color:var(--ink);padding:14px 20px;min-height:72px}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:6px solid #ff00aa;outline-offset:3px}
+button:hover:not(:disabled){transform:scale(1.03)}
+.go{background:var(--green);color:#fff;font-size:1.3rem;min-width:260px;margin:14px 6px}
+.listen{background:#ffd400;margin:8px 0 16px}
+.alt{background:var(--blue);color:#fff;margin:8px 4px}
+.opts{display:grid;gap:14px}
+.opt{display:flex;align-items:center;gap:18px;text-align:left;font-size:1.15rem;min-height:110px;width:100%}
+.oe{font-size:3.2rem}
+.opt.ok{background:#c9f7d6;border-color:var(--green);animation:jump .6s}
+.opt.try{background:#ffe2c2;border-color:var(--orange);animation:shake .4s;opacity:.85}
+#fb{min-height:2.2rem;font-size:1.3rem;margin-top:10px}
+input{border:4px solid var(--ink);border-radius:16px;padding:10px;width:100%;max-width:420px;margin:8px 0;text-align:center}
+.stars{font-size:3.5rem}
+.row{display:flex;gap:10px;align-items:center;text-align:left;padding:6px 10px;border-bottom:2px solid #ccd}
+.links a{display:block;margin:10px auto;max-width:560px;padding:14px;border:4px solid var(--blue);border-radius:18px;color:var(--blue);text-decoration:none;font-size:1rem}
+#fx{position:fixed;inset:0;pointer-events:none;z-index:9}
+@keyframes pop{from{transform:scale(.92);opacity:0}to{transform:none;opacity:1}}
+@keyframes jump{50%{transform:scale(1.07)}}
+@keyframes shake{25%{transform:translateX(-10px)}75%{transform:translateX(10px)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media print{#bar,.noprint,#fx,.links{display:none!important}.card{border:none}body{background:#fff}}
+</style>
+</head>
+<body>
+<header id="bar" hidden>
+  <span>⏱️ <span id="tm">0:00</span></span>
+  <span>⭐ <span id="sc">0</span></span>
+  <span>📍 <span id="pg">1</span>/20</span>
+  <div id="prog"><div id="pf"></div></div>
+</header>
+<main id="app"></main>
+<canvas id="fx"></canvas>
+<script>
+const q=(e,t,o,c)=>({e,t,o,c});
+const Q=[
+q("📍","Where do we start our journey?",[["🏖️","The beach"],["⛪","Bow Church"],["✈️","The airport"]],1),
+q("🏁","Where are we going today?",[["🏠","Haileybury Youth Centre"],["🏊","The swimming pool"],["🛒","The supermarket"]],0),
+q("💳","What do we use to travel for free?",[["🎟️","A cinema ticket"],["🍬","Sweets"],["🪪","My Freedom Pass"]],2),
+q("📲","At the gate, what do we do with our pass?",[["🙈","Hide it"],["👆","Tap it on the yellow reader"],["🗑️","Throw it away"]],1),
+q("🔚","At the end of our journey, what do we do?",[["👆","Tap out"],["🏃","Run away"],["😴","Go to sleep"]],0),
+q("🚇","Which train can we take from Bow Road?",[["🚁","A helicopter"],["🚤","A boat"],["🟢","The District line train"]],2),
+q("🚈","What is the DLR?",[["🐎","A horse"],["🚈","A small train in London"],["🚜","A tractor"]],1),
+q("🚌","On the bus, how do we ask to get off?",[["🎤","Sing loudly"],["🚪","Open the door"],["🔔","Press the bell"]],2),
+q("🟨","On the platform, where do we stand?",[["🧍","On the edge"],["🟨","Behind the yellow line"],["🛤️","On the track"]],1),
+q("👫","On our journey, what do we do?",[["👫","Stay together with the group"],["🏃","Run ahead"],["📱","Go off alone"]],0),
+q("🆘","We feel lost. Who can help us?",[["👤","A stranger"],["🤷","Nobody"],["🦺","Station staff or my job coach"]],2),
+q("🚦","Crossing the road. Which light means GO?",[["🔴","Red man"],["🟢","Green man"],["🟡","Yellow light"]],1),
+q("🚶","When we walk, where do we stay?",[["🚶","On the pavement"],["🚗","In the road"],["🛤️","On the rails"]],0),
+q("💚","We feel worried or upset. What helps?",[["🤐","Keep it secret"],["😡","Shout at people"],["💬","Talk to someone I trust"]],2),
+q("👋","We arrive at the youth centre. What do we do first?",[["🏃","Run inside"],["👋","Say hello and sign in"],["🙈","Hide outside"]],1),
+q("⚽","What can we do at the youth centre?",[["⚽","Sport, music, games and cooking"],["🛏️","Sleep all day"],["🏨","Stay in a hotel"]],0),
+q("🚻","We need the toilet. What do we do?",[["🤫","Say nothing"],["🚶","Leave the building"],["🙋","Ask a youth worker"]],2),
+q("🛋️","It is too noisy. We feel tired. What can we do?",[["🛋️","Ask staff for a quiet place"],["🥁","Go to a loud room"],["🎢","Go on a fairground ride"]],0),
+q("☕","Near the centre, where can we buy a drink?",[["🐘","The zoo"],["🛫","The airport"],["☕","A café"]],2),
+q("🌬️","We feel stressed. What can calm us?",[["🌬️","Slow deep breaths"],["😤","Holding our breath"],["🏃","Running away"]],0)
+];
+const links=[["🏠 Haileybury Youth Centre","https://www.youngtowerhamlets.org.uk/venues/haileybury-youth-centre"],["🗺️ Plan a journey (TfL)","https://tfl.gov.uk/plan-a-journey/"],["🪪 Freedom Pass","https://www.freedompass.org/"],["💚 Mind: feeling OK","https://www.mind.org.uk/"]];
+const $=id=>document.getElementById(id),app=$("app");
+let i=0,miss=[],score=0,secs=0,timer=null,name="",ok=[];
+const praise=["Well done!","Great job!","Brilliant!","Super star!","Fantastic!"];
+function say(t){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang="en-GB";u.rate=.8;speechSynthesis.speak(u)}catch(e){}}
+function fmt(s){return Math.floor(s/60)+":"+String(s%60).padStart(2,"0")}
+function hud(){$("sc").textContent=score;$("pg").textContent=Math.min(i+1,20);$("pf").style.width=(i/20*100)+"%"}
+/* confetti */
+const cv=$("fx"),cx=cv.getContext("2d");let P=[],raf=0;
+function size(){cv.width=innerWidth;cv.height=innerHeight}size();addEventListener("resize",size);
+function boom(n=70,x=innerWidth/2,y=innerHeight/3){
+  if(matchMedia("(prefers-reduced-motion:reduce)").matches)return;
+  for(let k=0;k<n;k++)P.push({x,y,vx:(Math.random()-.5)*16,vy:Math.random()*-13-2,r:Math.random()*9+6,c:"hsl("+Math.random()*360+",90%,55%)",l:130});
+  if(!raf)loop();
+}
+function loop(){
+  cx.clearRect(0,0,cv.width,cv.height);
+  P=P.filter(p=>p.l-->0);
+  P.forEach(p=>{p.vy+=.35;p.x+=p.vx;p.y+=p.vy;cx.fillStyle=p.c;cx.fillRect(p.x,p.y,p.r,p.r)});
+  raf=P.length?requestAnimationFrame(loop):0;
+  if(!raf)cx.clearRect(0,0,cv.width,cv.height);
+}
+/* screens */
+function home(){
+  $("bar").hidden=true;
+  app.innerHTML=`<section class="card"><div class="big">⛪➡️🚇➡️🏠</div><h1>Travel Training Quiz</h1><p>Bow Church ➡️ Haileybury Youth Centre</p><label>✏️ My name<br><input id="nm" maxlength="30" autocomplete="off"></label><br><button class="go" id="st">▶️ Start</button></section>`;
+  $("st").onclick=()=>{name=$("nm").value.trim();i=0;score=0;secs=0;miss=[];ok=[];$("bar").hidden=false;$("tm").textContent="0:00";
+    clearInterval(timer);timer=setInterval(()=>{secs++;$("tm").textContent=fmt(secs)},1000);ask()};
+}
+function ask(){
+  const Qn=Q[i];hud();
+  app.innerHTML=`<section class="card"><div class="big" aria-hidden="true">${Qn.e}</div><h2>${Qn.t}</h2>
+  <button class="listen" id="ls">🔊 Listen</button>
+  <div class="opts">${Qn.o.map((o,k)=>`<button class="opt" data-k="${k}"><span class="oe" aria-hidden="true">${o[0]}</span><span>${o[1]}</span></button>`).join("")}</div>
+  <div id="fb" role="status" aria-live="polite"></div>
+  <button class="go" id="nx" hidden>Next ➡️</button></section>`;
+  $("ls").onclick=()=>say(Qn.t+". "+Qn.o.map(o=>o[1]).join(". Or. "));
+  app.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{
+    const k=+b.dataset.k;
+    if(k===Qn.c){
+      app.querySelectorAll(".opt").forEach(x=>x.disabled=true);b.classList.add("ok");
+      if(!miss[i]){score++;ok[i]=true}hud();$("sc").textContent=score;
+      const p=praise[Math.floor(Math.random()*praise.length)];
+      $("fb").textContent="🎉 "+p;say(p);
+      const r=b.getBoundingClientRect();boom(70,r.left+r.width/2,r.top);
+      $("nx").hidden=false;$("nx").focus();
+    }else{
+      miss[i]=true;b.classList.add("try");b.disabled=true;
+      $("fb").textContent="🙂 Try again!";say("Try again");
+    }
+  });
+  $("nx").onclick=()=>{i++;i<20?ask():done()};
+}
+function lines(){
+  const L=["Travel Training Quiz - Bow Church to Haileybury Youth Centre","Name: "+(name||"-"),"Date: "+new Date().toLocaleDateString("en-GB"),"Score: "+score+" out of 20 (correct first time)","Time: "+fmt(secs),""];
+  Q.forEach((x,n)=>{L.push((n+1)+". "+x.t.replace(/[^\x20-\x7E]/g,"")+" - "+(ok[n]?"Correct first time":"Practised, then correct"))});
+  return L.flatMap(l=>l.match(/.{1,68}(\s|$)/g)||[""]);
+}
+function save(blob,fn){const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=fn;document.body.appendChild(a);a.click();a.remove()}
+function makePDF(L){
+  const per=38,pages=[];for(let k=0;k<L.length;k+=per)pages.push(L.slice(k,k+per));
+  const esc=s=>s.replace(/[^\x20-\x7E]/g,"").replace(/[\\()]/g,"\\$&");
+  const o=[],kids=[];
+  pages.forEach((p,k)=>{
+    const c=4+k*2,g=5+k*2;kids.push(g+" 0 R");
+    const s="BT /F1 14 Tf 50 790 Td 20 TL\n"+p.map(l=>"("+esc(l.trim())+") Tj T*").join("\n")+"\nET";
+    o[c]="<< /Length "+s.length+" >>\nstream\n"+s+"\nendstream";
+    o[g]="<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R >> >> /Contents "+c+" 0 R >>";
+  });
+  o[1]="<< /Type /Catalog /Pages 2 0 R >>";
+  o[2]="<< /Type /Pages /Kids ["+kids.join(" ")+"] /Count "+pages.length+" >>";
+  o[3]="<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>";
+  let out="%PDF-1.4\n";const off=[];
+  for(let k=1;k<o.length;k++){off[k]=out.length;out+=k+" 0 obj\n"+o[k]+"\nendobj\n"}
+  const x=out.length;
+  out+="xref\n0 "+o.length+"\n0000000000 65535 f \n"+off.slice(1).map(v=>String(v).padStart(10,"0")+" 00000 n \n").join("")+"trailer\n<< /Size "+o.length+" /Root 1 0 R >>\nstartxref\n"+x+"\n%%EOF";
+  return new Blob([out],{type:"application/pdf"});
+}
+function done(){
+  clearInterval(timer);i=20;hud();$("pf").style.width="100%";
+  const st=score>=16?3:score>=10?2:1;
+  app.innerHTML=`<section class="card" id="res"><div class="big">🏆</div><h1>You did it!</h1>
+  <div class="stars" aria-label="${st} stars">${"⭐".repeat(st)}</div>
+  <h2>👍 ${score} / 20</h2><p>⏱️ ${fmt(secs)}</p><p id="who"></p>
+  <div>${Q.map((x,n)=>`<div class="row"><span>${x.e}</span><span style="flex:1">${n+1}</span><span>${ok[n]?"✅":"🔁"}</span></div>`).join("")}</div>
+  <p>✅ first time &nbsp; 🔁 practised</p>
+  <div class="noprint">
+   <button class="alt" id="dp">📄 Download PDF</button>
+   <button class="alt" id="dt">📝 Download Text</button>
+   <button class="alt" id="pr">🖨️ Print / Save Screenshot</button>
+   <button class="go" id="ag">🔄 Play again</button>
+   <p>📸 Take a screenshot of this page to keep your work.</p>
+  </div>
+  <div class="links"><h2>🔗 Find out more</h2>${links.map(l=>`<a href="${l[1]}" target="_blank" rel="noopener">${l[0]}</a>`).join("")}</div></section>`;
+  $("who").textContent=name?"⭐ "+name+" ⭐":"";
+  $("dp").onclick=()=>save(makePDF(lines()),"travel-training-results.pdf");
+  $("dt").onclick=()=>save(new Blob([lines().join("\n")],{type:"text/plain"}),"travel-training-results.txt");
+  $("pr").onclick=()=>window.print();
+  $("ag").onclick=home;
+  say("Amazing work"+(name?", "+name:"")+"! You scored "+score+" out of 20.");
+  let n=0;const iv=setInterval(()=>{boom(80,Math.random()*innerWidth,innerHeight/3);if(++n>6)clearInterval(iv)},500);
+  scrollTo(0,0);
+}
+home();
+</script>
+</body>
+</html>

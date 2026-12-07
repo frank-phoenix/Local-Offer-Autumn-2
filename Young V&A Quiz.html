@@ -1,0 +1,838 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Young V&A - Travel Training Quiz</title>
+<style>
+:root {
+  --navy:#172B4D;
+  --blue:#1769AA;
+  --pale:#EAF4FF;
+  --green:#16834A;
+  --red:#B52B32;
+  --yellow:#FFF0B3;
+  --white:#FFFFFF;
+  --grey:#536273;
+}
+* { box-sizing:border-box; }
+body {
+  margin:0;
+  background:#EAF0F7;
+  color:var(--navy);
+  font-family:Arial,Helvetica,sans-serif;
+  font-size:25px;
+  font-weight:700;
+}
+button {
+  font:inherit;
+  cursor:pointer;
+  border:3px solid transparent;
+  border-radius:18px;
+  min-height:76px;
+  padding:16px;
+  touch-action:manipulation;
+}
+button:focus-visible {
+  outline:5px solid #F0A500;
+  outline-offset:4px;
+}
+button:disabled { cursor:default; }
+.app {
+  max-width:1000px;
+  margin:0 auto;
+  padding:18px;
+}
+header {
+  background:var(--navy);
+  color:white;
+  border-radius:22px;
+  padding:22px;
+  text-align:center;
+}
+header h1 {
+  font-size:clamp(30px,5vw,46px);
+  margin:5px 0;
+}
+header p { margin:8px 0; font-size:23px; }
+.top-info {
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:12px;
+  margin:15px 0;
+}
+.info {
+  background:white;
+  border:3px solid #CBD9E9;
+  border-radius:16px;
+  padding:13px;
+  text-align:center;
+}
+.info strong { display:block; font-size:29px; }
+.info span { font-size:19px; color:var(--grey); }
+.progress-track {
+  background:#CFD9E6;
+  height:18px;
+  border-radius:20px;
+  overflow:hidden;
+  margin:14px 0;
+}
+.progress-fill {
+  height:100%;
+  background:#159B5B;
+  width:0%;
+  transition:width .3s;
+}
+.panel {
+  background:white;
+  border-radius:24px;
+  padding:24px;
+  margin:16px 0;
+  box-shadow:0 4px 15px #172b4d12;
+}
+.screen { display:none; }
+.screen.active { display:block; }
+.hero {
+  text-align:center;
+  padding:20px 5px;
+}
+.hero-icon { font-size:95px; display:block; }
+.hero h2 { font-size:36px; margin:12px 0; }
+.hero p { font-size:25px; line-height:1.5; }
+.primary {
+  background:var(--blue);
+  color:white;
+  width:100%;
+  margin-top:15px;
+}
+.secondary {
+  background:#E8F1FC;
+  color:var(--navy);
+  border-color:#B9CDE3;
+}
+.listen {
+  background:#FFF0B3;
+  color:#553900;
+  border:3px solid #D9A52A;
+  width:100%;
+  margin:15px 0;
+}
+.question-number {
+  color:var(--blue);
+  font-size:22px;
+  text-align:center;
+}
+.question-icon {
+  font-size:76px;
+  text-align:center;
+  margin:8px;
+}
+.question-text {
+  font-size:clamp(28px,4vw,36px);
+  text-align:center;
+  line-height:1.3;
+  margin:12px 0 20px;
+}
+.answers {
+  display:grid;
+  grid-template-columns:1fr;
+  gap:13px;
+}
+.answer {
+  display:flex;
+  align-items:center;
+  gap:17px;
+  width:100%;
+  text-align:left;
+  background:#F1F6FC;
+  color:var(--navy);
+  border:3px solid #C8D7E8;
+  min-height:94px;
+  font-size:25px;
+}
+.answer .emoji {
+  font-size:46px;
+  min-width:58px;
+  text-align:center;
+}
+.answer.correct {
+  background:#D8F5E4;
+  border-color:var(--green);
+}
+.answer.wrong {
+  background:#FFE1E1;
+  border-color:var(--red);
+}
+.feedback {
+  display:none;
+  padding:18px;
+  margin-top:17px;
+  border-radius:16px;
+  text-align:center;
+  font-size:25px;
+  line-height:1.4;
+}
+.feedback.show { display:block; }
+.feedback.good { background:#D8F5E4; color:#105B34; }
+.feedback.try { background:#FFF0D6; color:#744500; }
+.next { display:none; background:var(--green); color:white; width:100%; margin-top:15px; }
+.next.show { display:block; }
+.small-note {
+  font-size:19px;
+  color:var(--grey);
+  text-align:center;
+  line-height:1.5;
+}
+.result-score {
+  font-size:65px;
+  color:var(--green);
+  text-align:center;
+  margin:15px;
+}
+.result-icon {
+  text-align:center;
+  font-size:100px;
+}
+.result-buttons {
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:12px;
+  margin-top:20px;
+}
+.result-buttons button { font-size:22px; }
+.review {
+  border:2px solid #D8E1EC;
+  border-radius:13px;
+  padding:12px;
+  margin:10px 0;
+  font-size:20px;
+  line-height:1.4;
+}
+.review.good { border-left:9px solid var(--green); }
+.review.bad { border-left:9px solid var(--red); }
+.links a {
+  display:block;
+  background:#EAF4FF;
+  padding:17px;
+  border-radius:13px;
+  margin:10px 0;
+  color:#124D83;
+  text-decoration:underline;
+  font-size:21px;
+}
+footer {
+  text-align:center;
+  font-size:18px;
+  color:#536273;
+  padding:15px;
+}
+@media(min-width:650px) {
+  .answers { grid-template-columns:1fr 1fr; }
+}
+@media(max-width:500px) {
+  body { font-size:22px; }
+  .app { padding:9px; }
+  .panel { padding:17px; }
+  .result-buttons { grid-template-columns:1fr; }
+  .answer { font-size:22px; }
+}
+@media print {
+  body { background:white; font-size:16px; }
+  header,.top-info,.progress-track,.listen,.primary,.secondary,
+  .next,.result-buttons,footer { display:none!important; }
+  .app { max-width:100%; }
+  .panel { box-shadow:none; border:1px solid #ccc; }
+  .screen { display:none!important; }
+  #resultScreen { display:block!important; }
+}
+</style>
+</head>
+<body>
+<div class="app">
+
+<header>
+  <div style="font-size:55px">🚍 🏛️ 🎨</div>
+  <h1>TRAVEL TRAINING</h1>
+  <p>BOW CHURCH → BETHNAL GREEN</p>
+  <p>⭐ Young V&A Adventure ⭐</p>
+</header>
+
+<div class="top-info">
+  <div class="info">
+    <span>⏱️ TIME</span>
+    <strong id="timer">10:00</strong>
+  </div>
+  <div class="info">
+    <span>⭐ YOUR SCORE</span>
+    <strong id="score">0 / 20</strong>
+  </div>
+</div>
+
+<div class="progress-track" aria-label="Quiz progress">
+  <div class="progress-fill" id="progress"></div>
+</div>
+
+<!-- START -->
+<section id="startScreen" class="screen active panel">
+  <div class="hero">
+    <span class="hero-icon">🚌</span>
+    <h2>Are you ready?</h2>
+    <p>Let's travel from Bow Church to Bethnal Green!</p>
+    <p>🎨 Visit Young V&A</p>
+    <p>🚦 Learn how to stay safe</p>
+    <p>💚 Look after our wellbeing</p>
+    <p>⭐ Answer 20 questions!</p>
+    <p class="small-note">You can listen to every question. Take your time. Have fun!</p>
+    <button class="primary" onclick="startQuiz()">🚀 START QUIZ</button>
+  </div>
+</section>
+
+<!-- QUESTION -->
+<section id="quizScreen" class="screen panel">
+  <div class="question-number" id="questionNumber">QUESTION 1 / 20</div>
+  <div class="question-icon" id="questionIcon">🚌</div>
+  <div class="question-text" id="questionText">Question</div>
+
+  <button class="listen" onclick="listenQuestion()" aria-label="Listen to question and answers">
+    🔊 LISTEN TO THE QUESTION
+  </button>
+
+  <div class="answers" id="answers"></div>
+
+  <div id="feedback" class="feedback" role="status" aria-live="polite"></div>
+  <button id="nextButton" class="next" onclick="nextQuestion()">NEXT QUESTION ➜</button>
+</section>
+
+<!-- RESULTS -->
+<section id="resultScreen" class="screen panel">
+  <div class="result-icon" id="resultIcon">🏆</div>
+  <div class="hero">
+    <h2 id="resultTitle">WELL DONE!</h2>
+    <div class="result-score" id="finalScore">0 / 20</div>
+    <p id="resultMessage"></p>
+    <p id="resultTime"></p>
+  </div>
+
+  <h2 style="text-align:center">⭐ YOUR LEARNING ⭐</h2>
+  <div id="reviewList"></div>
+
+  <h2>🌍 EXPLORE MORE</h2>
+  <div class="links">
+    <a href="https://www.vam.ac.uk/young" target="_blank" rel="noopener">🏛️ Young V&A website</a>
+    <a href="https://www.vam.ac.uk/info/young-va-visual-story" target="_blank" rel="noopener">👀 Young V&A visual story</a>
+    <a href="https://www.vam.ac.uk/info/access-at-young-va" target="_blank" rel="noopener">💚 Museum accessibility</a>
+    <a href="https://tfl.gov.uk/plan-a-journey/" target="_blank" rel="noopener">🚌 Plan a London journey</a>
+    <a href="https://www.freedompass.org/services/freedom-pass/how-use-your-freedom-pass" target="_blank" rel="noopener">💳 Freedom Pass information</a>
+  </div>
+
+  <div class="result-buttons">
+    <button class="primary" onclick="downloadResults()">📥 DOWNLOAD RESULTS</button>
+    <button class="secondary" onclick="window.print()">🖨️ PRINT / SAVE PDF</button>
+    <button class="secondary" onclick="restartQuiz()">🔄 PLAY AGAIN</button>
+  </div>
+</section>
+
+<footer>
+  PHOENIX COLLEGE • LOCAL OFFER • TRAVEL TRAINING 💚
+</footer>
+</div>
+
+<canvas id="confetti" style="position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:20"></canvas>
+
+<script>
+const questions = [
+{
+ icon:"🚌",
+ q:"Where do we start our journey?",
+ a:[
+  ["🏛️","Young V&A"],
+  ["⛪","Bow Church"],
+  ["🏖️","The beach"]
+ ],
+ correct:1,
+ explain:"We start together at Bow Church!"
+},
+{
+ icon:"🗺️",
+ q:"Where are we going?",
+ a:[
+  ["🏛️","Young V&A in Bethnal Green"],
+  ["✈️","The airport"],
+  ["🏥","The hospital"]
+ ],
+ correct:0,
+ explain:"Our destination is Young V&A in Bethnal Green!"
+},
+{
+ icon:"💳",
+ q:"What travel card can we use?",
+ a:[
+  ["🎫","Cinema ticket"],
+  ["💳","Freedom Pass"],
+  ["💷","Shopping money"]
+ ],
+ correct:1,
+ explain:"We use our Freedom Pass for eligible London journeys."
+},
+{
+ icon:"🚇",
+ q:"How do we use our Freedom Pass on the Underground?",
+ a:[
+  ["🗑️","Put it in the bin"],
+  ["👋","Show it to a friend"],
+  ["🟡","Touch in and touch out"]
+ ],
+ correct:2,
+ explain:"Touch the yellow reader when entering and leaving the Underground."
+},
+{
+ icon:"🚌",
+ q:"How do we use our Freedom Pass on a bus?",
+ a:[
+  ["🟡","Touch the reader when we get on"],
+  ["🏃","Run to the back"],
+  ["🎟️","Give it to the driver"]
+ ],
+ correct:0,
+ explain:"On a bus, touch in when boarding. We do not touch out."
+},
+{
+ icon:"🚆",
+ q:"How do we use our Freedom Pass on the DLR?",
+ a:[
+  ["🟢","Touch in and out"],
+  ["🟡","Touch when boarding only"],
+  ["❌","We cannot use it"]
+ ],
+ correct:1,
+ explain:"On the DLR, touch the yellow reader when boarding. No touch out is needed."
+},
+{
+ icon:"👫",
+ q:"What should we do when travelling?",
+ a:[
+  ["🏃","Walk away alone"],
+  ["📱","Look at our phone and leave"],
+  ["👫","Stay together with our group"]
+ ],
+ correct:2,
+ explain:"We stay together with our group and staff."
+},
+{
+ icon:"🚉",
+ q:"Where should we stand on a train platform?",
+ a:[
+  ["🟡","Behind the yellow line"],
+  ["🚆","On the tracks"],
+  ["🚪","In front of the train doors"]
+ ],
+ correct:0,
+ explain:"We stand behind the yellow line and wait safely."
+},
+{
+ icon:"🙋",
+ q:"What if we need help at a station?",
+ a:[
+  ["🚶","Walk away"],
+  ["👮","Ask a member of staff"],
+  ["😠","Shout at people"]
+ ],
+ correct:1,
+ explain:"We can ask a member of station staff for help."
+},
+{
+ icon:"🚦",
+ q:"How do we cross a busy road?",
+ a:[
+  ["🏃","Run across"],
+  ["📱","Look at our phone"],
+  ["🚶","Stop, look and listen. Cross safely."]
+ ],
+ correct:2,
+ explain:"Stop, look and listen. Cross with staff when needed."
+},
+{
+ icon:"🏛️",
+ q:"What is Young V&A?",
+ a:[
+  ["🎨","A museum about creativity, play and design"],
+  ["🏋️","A gym"],
+  ["🛒","A supermarket"]
+ ],
+ correct:0,
+ explain:"Young V&A is a museum where we can explore, play and discover design."
+},
+{
+ icon:"🧸",
+ q:"What can we explore at Young V&A?",
+ a:[
+  ["🚗","Only cars"],
+  ["🎨","Art, toys, design and creative activities"],
+  ["🍕","Only food"]
+ ],
+ correct:1,
+ explain:"We can explore the Imagine, Play and Design galleries."
+},
+{
+ icon:"💷",
+ q:"How much does general entry to Young V&A cost?",
+ a:[
+  ["💷","£20"],
+  ["💷","£10"],
+  ["🆓","FREE"]
+ ],
+ correct:2,
+ explain:"General entry is free. Some special exhibitions may cost extra."
+},
+{
+ icon:"🚻",
+ q:"What if we need the toilet?",
+ a:[
+  ["🙋","Tell a member of staff"],
+  ["🚪","Leave the museum alone"],
+  ["😟","Do nothing"]
+ ],
+ correct:0,
+ explain:"We can tell our staff or ask museum staff to help us find a toilet."
+},
+{
+ icon:"🤫",
+ q:"Where can we go if the museum feels too busy?",
+ a:[
+  ["🚦","Into the road"],
+  ["📚","The Reading Room, a calm space"],
+  ["🚆","Onto the train"]
+ ],
+ correct:1,
+ explain:"The Reading Room is a calm space where visitors can take a break."
+},
+{
+ icon:"☕",
+ q:"Where can we sit and have a drink or snack?",
+ a:[
+  ["🚉","On the train tracks"],
+  ["🚦","In the middle of the road"],
+  ["☕","The museum café or a suitable lunch area"]
+ ],
+ correct:2,
+ explain:"Young V&A has a café. We can also use suitable areas for packed lunches."
+},
+{
+ icon:"💚",
+ q:"What can we do if we feel worried?",
+ a:[
+  ["🙋","Tell a trusted member of staff"],
+  ["🏃","Run away alone"],
+  ["😡","Push someone"]
+ ],
+ correct:0,
+ explain:"It is okay to feel worried. We can tell someone we trust."
+},
+{
+ icon:"🧘",
+ q:"What can help us feel calm?",
+ a:[
+  ["🔊","Very loud noise"],
+  ["🌳","A quiet break and slow breathing"],
+  ["🏃","Running away"]
+ ],
+ correct:1,
+ explain:"A quiet break, slow breathing and asking for help can support our wellbeing."
+},
+{
+ icon:"😊",
+ q:"What can we do if we feel tired during our trip?",
+ a:[
+  ["🚶","Keep walking without telling anyone"],
+  ["😢","Hide from the group"],
+  ["🪑","Tell staff and ask for a rest"]
+ ],
+ correct:2,
+ explain:"We can communicate our needs and take a break with staff."
+},
+{
+ icon:"⭐",
+ q:"What makes a good travel training day?",
+ a:[
+  ["💚","Staying safe, enjoying ourselves and learning together"],
+  ["🏃","Running away from the group"],
+  ["🚫","Ignoring all instructions"]
+ ],
+ correct:0,
+ explain:"We stay safe, make choices, enjoy the day and learn together. Fantastic!"
+}
+];
+
+let current = 0;
+let score = 0;
+let answersGiven = [];
+let seconds = 600;
+let timerInterval = null;
+let startedAt = null;
+let finishedAt = null;
+let answered = false;
+let speechUtterance = null;
+
+const $ = id => document.getElementById(id);
+
+function showScreen(id) {
+ document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active"));
+ $(id).classList.add("active");
+ window.scrollTo({top:0,behavior:"smooth"});
+}
+
+function startQuiz() {
+ if(timerInterval) clearInterval(timerInterval);
+ current=0;
+ score=0;
+ seconds=600;
+ answersGiven=[];
+ startedAt=Date.now();
+ finishedAt=null;
+ $("score").textContent="0 / 20";
+ $("timer").textContent="10:00";
+ $("progress").style.width="0%";
+ showScreen("quizScreen");
+ renderQuestion();
+ timerInterval=setInterval(()=>{
+   if(seconds>0) seconds--;
+   updateTimer();
+   if(seconds===0) finishQuiz();
+ },1000);
+}
+
+function updateTimer() {
+ let m=Math.floor(seconds/60);
+ let s=seconds%60;
+ $("timer").textContent=String(m).padStart(2,"0")+":"+String(s).padStart(2,"0");
+ $("timer").style.color=seconds<=60?"#B52B32":"#172B4D";
+}
+
+function renderQuestion() {
+ answered=false;
+ const q=questions[current];
+ $("questionNumber").textContent=`QUESTION ${current+1} / ${questions.length}`;
+ $("questionIcon").textContent=q.icon;
+ $("questionText").textContent=q.q;
+ $("feedback").className="feedback";
+ $("feedback").textContent="";
+ $("nextButton").classList.remove("show");
+ $("nextButton").textContent=current===questions.length-1?"🏆 SEE MY RESULTS":"NEXT QUESTION ➜";
+ $("progress").style.width=(current/questions.length*100)+"%";
+
+ const answers=$("answers");
+ answers.innerHTML="";
+ q.a.forEach((a,index)=>{
+  const btn=document.createElement("button");
+  btn.className="answer";
+  btn.innerHTML=`<span class="emoji">${a[0]}</span><span>${a[1]}</span>`;
+  btn.setAttribute("aria-label",a[1]);
+  btn.onclick=()=>chooseAnswer(index);
+  answers.appendChild(btn);
+ });
+}
+
+function chooseAnswer(index) {
+ if(answered) return;
+ answered=true;
+ stopSpeech();
+ const q=questions[current];
+ const correct=index===q.correct;
+ if(correct) score++;
+
+ answersGiven.push({
+  question:q.q,
+  selected:q.a[index][1],
+  correctAnswer:q.a[q.correct][1],
+  correct:correct
+ });
+
+ $("score").textContent=score+" / 20";
+ const buttons=document.querySelectorAll(".answer");
+ buttons.forEach((b,i)=>{
+  b.disabled=true;
+  if(i===q.correct) b.classList.add("correct");
+  else if(i===index) b.classList.add("wrong");
+ });
+
+ const feedback=$("feedback");
+ feedback.className="feedback show "+(correct?"good":"try");
+ feedback.textContent=correct
+  ?"⭐ WELL DONE! CORRECT! ⭐ "+q.explain
+  :"💚 GOOD TRY! "+q.explain;
+
+ $("nextButton").classList.add("show");
+ $("progress").style.width=((current+1)/questions.length*100)+"%";
+}
+
+function nextQuestion() {
+ if(!answered) return;
+ stopSpeech();
+ if(current<questions.length-1) {
+  current++;
+  renderQuestion();
+ } else {
+  finishQuiz();
+ }
+}
+
+function listenQuestion() {
+ const q=questions[current];
+ let textToRead=q.q+". ";
+ q.a.forEach((a,i)=>{
+  textToRead+="Option "+(i+1)+": "+a[1]+". ";
+ });
+ speak(textToRead);
+}
+
+function speak(text) {
+ if(!("speechSynthesis" in window)) {
+  alert("Speech is not available on this device.");
+  return;
+ }
+ stopSpeech();
+ speechUtterance=new SpeechSynthesisUtterance(text);
+ speechUtterance.lang="en-GB";
+ speechUtterance.rate=0.82;
+ speechUtterance.pitch=1;
+ window.speechSynthesis.speak(speechUtterance);
+}
+
+function stopSpeech() {
+ if("speechSynthesis" in window) window.speechSynthesis.cancel();
+}
+
+function finishQuiz() {
+ if(finishedAt) return;
+ finishedAt=Date.now();
+ clearInterval(timerInterval);
+ stopSpeech();
+ showScreen("resultScreen");
+ $("finalScore").textContent=score+" / 20";
+ $("progress").style.width="100%";
+
+ let percentage=Math.round(score/20*100);
+ if(score>=18) {
+  $("resultIcon").textContent="🏆";
+  $("resultTitle").textContent="AMAZING WORK!";
+  $("resultMessage").textContent="You are a TRAVEL CHAMPION! Fantastic learning!";
+  confettiBurst();
+ } else if(score>=14) {
+  $("resultIcon").textContent="🌟";
+  $("resultTitle").textContent="GREAT JOB!";
+  $("resultMessage").textContent="You have learned so much. Keep shining!";
+  confettiBurst();
+ } else if(score>=10) {
+  $("resultIcon").textContent="👏";
+  $("resultTitle").textContent="WELL DONE!";
+  $("resultMessage").textContent="You are making progress. Keep practising!";
+ } else {
+  $("resultIcon").textContent="💚";
+  $("resultTitle").textContent="GOOD TRY!";
+  $("resultMessage").textContent="Thank you for taking part. Every try is learning!";
+ }
+
+ const elapsed=Math.floor((Date.now()-startedAt)/1000);
+ const minutes=Math.floor(elapsed/60);
+ const secs=elapsed%60;
+ $("resultTime").textContent=`⏱️ Your time: ${minutes} min ${secs} sec`;
+
+ const review=$("reviewList");
+ review.innerHTML="";
+ answersGiven.forEach((a,i)=>{
+  const div=document.createElement("div");
+  div.className="review "+(a.correct?"good":"bad");
+  div.textContent=(a.correct?"⭐ ":"💚 ")+(i+1)+". "+a.question+
+   "\nYour answer: "+a.selected+
+   (a.correct?"":"\nCorrect answer: "+a.correctAnswer);
+  div.style.whiteSpace="pre-line";
+  review.appendChild(div);
+ });
+}
+
+function downloadResults() {
+ const elapsed=startedAt?Math.floor(((finishedAt||Date.now())-startedAt)/1000):0;
+ let content="PHOENIX COLLEGE - LOCAL OFFER\n";
+ content+="YOUNG V&A TRAVEL TRAINING QUIZ\n";
+ content+="================================\n\n";
+ content+="Score: "+score+" / 20\n";
+ content+="Time: "+Math.floor(elapsed/60)+" minutes "+elapsed%60+" seconds\n\n";
+ content+="QUESTION RESULTS\n\n";
+ answersGiven.forEach((a,i)=>{
+  content+=(i+1)+". "+a.question+"\n";
+  content+="Your answer: "+a.selected+"\n";
+  content+="Correct answer: "+a.correctAnswer+"\n";
+  content+="Result: "+(a.correct?"CORRECT":"PRACTISE AGAIN")+"\n\n";
+ });
+ content+="Well done for taking part!\n";
+ const blob=new Blob([content],{type:"text/plain;charset=utf-8"});
+ const url=URL.createObjectURL(blob);
+ const a=document.createElement("a");
+ a.href=url;
+ a.download="Young-VA-Travel-Training-Results.txt";
+ a.click();
+ setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+
+function restartQuiz() {
+ stopSpeech();
+ clearInterval(timerInterval);
+ stopConfetti();
+ showScreen("startScreen");
+ $("score").textContent="0 / 20";
+ $("timer").textContent="10:00";
+ $("timer").style.color="#172B4D";
+ $("progress").style.width="0%";
+}
+
+// Simple built-in confetti animation
+let confettiFrame=null;
+let particles=[];
+
+function confettiBurst() {
+ const canvas=$("confetti");
+ const ctx=canvas.getContext("2d");
+ canvas.width=window.innerWidth*devicePixelRatio;
+ canvas.height=window.innerHeight*devicePixelRatio;
+ ctx.scale(devicePixelRatio,devicePixelRatio);
+ particles=Array.from({length:130},()=>({
+  x:Math.random()*window.innerWidth,
+  y:-Math.random()*window.innerHeight,
+  size:5+Math.random()*9,
+  speed:2+Math.random()*5,
+  drift:Math.random()*4-2,
+  rotation:Math.random()*6,
+  color:["#F4C542","#16834A","#1769AA","#E75A70","#9B6BD3"][Math.floor(Math.random()*5)]
+ }));
+ let frames=0;
+ function draw() {
+  ctx.clearRect(0,0,window.innerWidth,window.innerHeight);
+  particles.forEach(p=>{
+   ctx.save();
+   ctx.translate(p.x,p.y);
+   ctx.rotate(p.rotation);
+   ctx.fillStyle=p.color;
+   ctx.fillRect(-p.size/2,-p.size/2,p.size,p.size*1.5);
+   ctx.restore();
+   p.y+=p.speed;
+   p.x+=p.drift;
+   p.rotation+=0.06;
+  });
+  frames++;
+  if(frames<180) confettiFrame=requestAnimationFrame(draw);
+  else stopConfetti();
+ }
+ stopConfetti();
+ draw();
+}
+function stopConfetti() {
+ if(confettiFrame) cancelAnimationFrame(confettiFrame);
+ confettiFrame=null;
+ const canvas=$("confetti");
+ const ctx=canvas.getContext("2d");
+ ctx.clearRect(0,0,canvas.width,canvas.height);
+}
+</script>
+</body>
+</html>

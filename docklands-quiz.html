@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Museum Docklands Trip Quiz</title>
+<style>
+:root{--bg:#fff8e1;--ink:#14213d;--card:#fff;--blue:#0057b8;--green:#1b8a3a;--red:#c62828;--yellow:#ffc20e}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Arial Rounded MT Bold",Verdana,Arial,sans-serif;font-size:24px;font-weight:700;background:var(--bg);color:var(--ink);line-height:1.3}
+main{max-width:900px;margin:0 auto;padding:12px 14px 40px}
+h1{font-size:40px;margin:8px 0}h2{font-size:30px;margin:8px 0}
+.big{font-size:80px;line-height:1.1}
+.card{background:var(--card);border:5px solid var(--ink);border-radius:24px;padding:18px;margin:12px 0;text-align:center}
+button,.btn{font:inherit;font-size:26px;font-weight:800;border:5px solid var(--ink);border-radius:20px;padding:16px 22px;cursor:pointer;background:var(--yellow);color:var(--ink);min-height:72px;text-decoration:none;display:inline-block;margin:6px}
+button:focus-visible,.btn:focus-visible{outline:6px solid var(--blue);outline-offset:3px}
+button:hover{filter:brightness(1.08)}
+.go{background:var(--green);color:#fff}.listen{background:var(--blue);color:#fff}
+.hidden{display:none!important}
+#top{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:var(--ink);color:#fff;border-radius:20px;padding:10px 16px;position:sticky;top:6px;z-index:5}
+#top span{font-size:28px}
+#bar{height:22px;background:#ddd;border:4px solid var(--ink);border-radius:14px;overflow:hidden;margin:10px 0}
+#fill{height:100%;width:0;background:var(--green);transition:width .6s}
+.opts{display:grid;gap:14px;margin-top:14px}
+.opt{display:flex;align-items:center;gap:16px;width:100%;text-align:left;background:#fff;min-height:100px;margin:0}
+.opt .e{font-size:62px}
+.opt.right{background:#b9f6ca;border-color:var(--green);animation:pop .6s}
+.opt.wrong{background:#ffcdd2;border-color:var(--red);animation:shake .5s;opacity:.7}
+.opt:disabled{cursor:default}
+#fb{font-size:34px;min-height:50px;margin:8px}
+.stars{font-size:56px}
+.bounce{display:inline-block;animation:bounce 1.2s infinite}
+@keyframes bounce{50%{transform:translateY(-14px)}}
+@keyframes pop{50%{transform:scale(1.06)}}
+@keyframes shake{25%{transform:translateX(-10px)}75%{transform:translateX(10px)}}
+canvas{position:fixed;inset:0;pointer-events:none;z-index:50}
+table{width:100%;border-collapse:collapse;font-size:22px;text-align:left}
+td{border-bottom:3px solid #ddd;padding:6px}
+.links a{display:block}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media print{#top,button,.noprint,canvas{display:none!important}body{font-size:16px}}
+</style>
+</head>
+<body>
+<canvas id="cv"></canvas>
+<main>
+<section id="start" class="card">
+  <div class="big bounce">⛪ ➡️ 🚈 ➡️ 🏛️</div>
+  <h1>Museum Docklands Trip</h1>
+  <p>Bow Church ⛪ to London Museum Docklands 🏛️</p>
+  <p>20 questions. Tap the best answer. 👆</p>
+  <p>🔊 Press <b>Listen</b> to hear each question.</p>
+  <button class="go" id="startBtn">▶️ START</button>
+</section>
+
+<section id="quiz" class="hidden">
+  <div id="top" aria-live="off">
+    <span>⏱️ <span id="time">0:00</span></span>
+    <span id="qn">Question 1 of 20</span>
+    <span>⭐ <span id="score">0</span></span>
+  </div>
+  <div id="bar" role="progressbar" aria-label="Progress"><div id="fill"></div></div>
+  <div class="card">
+    <div class="big" id="qicon"></div>
+    <h2 id="qtext"></h2>
+    <button class="listen" id="listenBtn">🔊 LISTEN</button>
+    <div class="opts" id="opts"></div>
+    <div id="fb" role="status" aria-live="polite"></div>
+    <button class="go hidden" id="nextBtn">NEXT ➡️</button>
+  </div>
+</section>
+
+<section id="end" class="hidden">
+  <div class="card">
+    <div class="big bounce">🎉🏆🎉</div>
+    <h1>Well done!</h1>
+    <div class="stars" id="stars"></div>
+    <h2 id="finalScore"></h2>
+    <p id="finalTime"></p>
+    <p id="msg"></p>
+  </div>
+  <div class="card">
+    <h2>📋 My answers</h2>
+    <table id="summary"></table>
+  </div>
+  <div class="card noprint">
+    <button class="go" id="pdfBtn">⬇️ DOWNLOAD RESULTS</button>
+    <button class="listen" id="printBtn">🖨️ PRINT / SAVE</button>
+    <p>📸 Take a screenshot to keep your work.</p>
+    <button id="againBtn">🔄 PLAY AGAIN</button>
+  </div>
+  <div class="card noprint links">
+    <h2>🔗 Find out more</h2>
+    <a class="btn" href="https://www.londonmuseum.org.uk/" target="_blank" rel="noopener">🏛️ London Museum</a>
+    <a class="btn" href="https://tfl.gov.uk/modes/dlr/" target="_blank" rel="noopener">🚈 DLR trains</a>
+    <a class="btn" href="https://tfl.gov.uk/transport-accessibility/" target="_blank" rel="noopener">♿ Travel help (TfL)</a>
+    <a class="btn" href="https://www.mencap.org.uk/" target="_blank" rel="noopener">🗣️ Speaking up (Mencap)</a>
+  </div>
+</section>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script>
+// Each question: [icon, question, [correct option, wrong, wrong], feedback]. Options are shuffled each time.
+const Q=[
+["🏛️❓","Where are we going today?",[["🏛️","London Museum Docklands"],["🛒","The shops"],["🏫","Back to college"]]],
+["🪪🚌","Where can I use my Freedom Pass for free?",[["🚌🚈","Bus, DLR and Tube"],["🚕","Taxi"],["✈️","Aeroplane"]]],
+["⛪🚈","We start at Bow Church. Which train can we take?",[["🚈","DLR train"],["🚀","Rocket"],["🚜","Tractor"]]],
+["🚪🪪","At the gate. What do I do with my Freedom Pass?",[["👆","Tap on the yellow reader"],["🙈","Hide it"],["🏃","Run past"]]],
+["🚉🪪","I get off the train. What do I do at the exit gate?",[["👆","Tap out"],["🗑️","Throw my pass away"],["😴","Leave my pass on the train"]]],
+["🚉🟨","Waiting on the platform. Where do I stand?",[["🧍","Behind the yellow line"],["🦶","On the yellow line"],["🚶","Near the edge"]]],
+["🚈🚪","The train stops. Who goes first?",[["👋","People get off first, then I get on"],["🏃","Push on quickly"],["🙈","Close my eyes"]]],
+["🆘🧍","I feel lost. What do I do?",[["👮","Stay still and ask staff"],["🏃","Run away"],["🤐","Say nothing"]]],
+["👥🧑‍🏫","On our trip, who do I stay with?",[["👥","My group and my staff"],["🚶","Nobody, I go alone"],["🦋","Strangers"]]],
+["🚦🚶","I want to cross the road. What do I do?",[["🟢🚶","Wait for the green man"],["🔴","Cross on red"],["🏃","Run across"]]],
+["🚈📍","Which DLR station is for the museum?",[["📍","West India Quay"],["🏝️","Bow Church again"],["🛫","The airport"]]],
+["🚶‍♂️🛣️","I walk to the museum. Where do I walk?",[["🧱🚶","On the pavement"],["🛣️","In the road"],["🚲","In the bike lane"]]],
+["🏛️👋","We arrive at the museum. What do we do first?",[["🙋","Say hello to staff at the desk"],["🙈","Hide behind a door"],["🏃","Run inside"]]],
+["👀🖼️","In the museum, how do I look at things?",[["👀","Look with my eyes, touch only if a sign says OK"],["✋","Touch everything"],["📣","Shout"]]],
+["🚻❓","I need the toilet. What do I do?",[["🚻","Ask staff or follow the toilet sign"],["🤐","Say nothing"],["🏃","Run outside"]]],
+["🔊😣","It is too noisy for me. What can I do?",[["🤫","Ask staff for a quiet place"],["🙉","Stay and feel upset"],["😠","Shout"]]],
+["☕🧁","I want a drink at the cafe. What do I do?",[["💷","Ask nicely and pay"],["🏃","Take it and go"],["😠","Grab it"]]],
+["🗣️💬","What is advocacy?",[["🗣️","Speaking up for what I want and need"],["🤐","Staying quiet"],["🙈","Hiding"]]],
+["🆘🗣️","Something is wrong. What can I say?",[["🙋","I need help"],["🤐","Nothing"],["🏃","Go away"]]],
+["👍👎","I have choices. I can tell staff what I would like to see.",[["✅","Yes. My voice matters"],["❌","No. I must stay quiet"],["🤷","Nobody cares"]]]
+];
+const PRAISE=["Great! 🎉","Brilliant! 🌟","Well done! 👏","Super! 🏅","Fantastic! 🥳"];
+const $=id=>document.getElementById(id);
+let order,idx,score,tries,results,secs,timer,locked;
+
+function say(t){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang="en-GB";u.rate=.85;speechSynthesis.speak(u)}catch(e){}}
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function fmt(s){return Math.floor(s/60)+":"+String(s%60).padStart(2,"0")}
+function show(id){["start","quiz","end"].forEach(x=>$(x).classList.toggle("hidden",x!==id));window.scrollTo(0,0)}
+
+function begin(){idx=0;score=0;results=[];secs=0;clearInterval(timer);
+  timer=setInterval(()=>{secs++;$("time").textContent=fmt(secs)},1000);
+  $("time").textContent="0:00";$("score").textContent=0;show("quiz");load()}
+
+function load(){
+  const q=Q[idx];tries=0;locked=false;
+  $("qn").textContent="Question "+(idx+1)+" of "+Q.length;
+  $("fill").style.width=(idx/Q.length*100)+"%";
+  $("qicon").textContent=q[0];$("qtext").textContent=q[1];
+  $("fb").textContent="";$("nextBtn").classList.add("hidden");
+  const o=$("opts");o.innerHTML="";
+  shuffle(q[2].map((x,i)=>({e:x[0],t:x[1],ok:i===0}))).forEach(op=>{
+    const b=document.createElement("button");b.className="opt";
+    b.innerHTML='<span class="e">'+op.e+'</span><span>'+op.t+'</span>';
+    b.onclick=()=>pick(b,op);o.appendChild(b)});
+}
+
+function pick(b,op){
+  if(locked)return;
+  if(op.ok){
+    locked=true;b.classList.add("right");
+    document.querySelectorAll(".opt").forEach(x=>x.disabled=true);
+    const first=tries===0;if(first){score++;$("score").textContent=score}
+    results.push({q:Q[idx][1],a:op.t,first,tries:tries+1});
+    const p=PRAISE[Math.floor(Math.random()*PRAISE.length)];
+    $("fb").textContent=p;say(p.replace(/[^\w! ]/g,""));
+    confetti(first?140:60);
+    $("nextBtn").textContent=idx===Q.length-1?"FINISH 🏁":"NEXT ➡️";
+    $("nextBtn").classList.remove("hidden");$("nextBtn").focus();
+  }else{
+    tries++;b.classList.add("wrong");b.disabled=true;
+    $("fb").textContent="Try again 💪";say("Try again");
+  }
+}
+
+function finish(){
+  clearInterval(timer);$("fill").style.width="100%";
+  const n=Q.length,st=score>=17?3:score>=10?2:1;
+  $("stars").textContent="⭐".repeat(st)+"☆".repeat(3-st);
+  $("finalScore").textContent="⭐ "+score+" out of "+n+" first time!";
+  $("finalTime").textContent="⏱️ Time: "+fmt(secs);
+  $("msg").textContent=score>=17?"Amazing! You are a travel star! 🚈🌟":score>=10?"Great work! You are ready to travel! 🚈":"Good try! Let's practise more together! 💪";
+  $("summary").innerHTML=results.map((r,i)=>"<tr><td>"+(i+1)+"</td><td>"+r.q+"</td><td>"+(r.first?"✅":"🔁 "+r.tries+" tries")+"</td></tr>").join("");
+  show("end");confetti(300);say("Well done! You got "+score+" out of "+n);
+}
+
+function pdf(){
+  const name=prompt("Name? (optional)","")||"";
+  const date=new Date().toLocaleDateString("en-GB");
+  const lines=results.map((r,i)=>(i+1)+". "+r.q+" - "+r.a+(r.first?" (correct first time)":" (took "+r.tries+" tries)"));
+  const head=["Museum Docklands Travel Training Quiz","Local Offer - Phoenix College","Name: "+name,"Date: "+date,"Score: "+score+" / "+Q.length+"   Time: "+fmt(secs),""];
+  if(window.jspdf){
+    const d=new window.jspdf.jsPDF();let y=18;
+    d.setFontSize(16);d.text(head[0],15,y);y+=9;d.setFontSize(12);
+    head.slice(1).forEach(l=>{d.text(l,15,y);y+=7});
+    lines.forEach(l=>{d.splitTextToSize(l,180).forEach(s=>{if(y>280){d.addPage();y=18}d.text(s,15,y);y+=6.5})});
+    d.save("museum-docklands-results.pdf");
+  }else{
+    const a=document.createElement("a");
+    a.href=URL.createObjectURL(new Blob([head.concat(lines).join("\n")],{type:"text/plain"}));
+    a.download="museum-docklands-results.txt";a.click();
+  }
+}
+
+// Confetti
+const cv=$("cv"),cx=cv.getContext("2d");let bits=[],raf=0;
+function confetti(n){
+  if(matchMedia("(prefers-reduced-motion:reduce)").matches)return;
+  cv.width=innerWidth;cv.height=innerHeight;
+  for(let i=0;i<n;i++)bits.push({x:Math.random()*cv.width,y:-20-Math.random()*200,vx:Math.random()*4-2,vy:Math.random()*4+3,s:Math.random()*10+6,c:"hsl("+Math.random()*360+",90%,55%)"});
+  if(!raf)raf=requestAnimationFrame(tick);
+}
+function tick(){
+  cx.clearRect(0,0,cv.width,cv.height);
+  bits.forEach(b=>{b.x+=b.vx;b.y+=b.vy;cx.fillStyle=b.c;cx.fillRect(b.x,b.y,b.s,b.s)});
+  bits=bits.filter(b=>b.y<cv.height+20);
+  raf=bits.length?requestAnimationFrame(tick):0;
+  if(!raf)cx.clearRect(0,0,cv.width,cv.height);
+}
+
+$("startBtn").onclick=begin;$("againBtn").onclick=()=>{show("start")};
+$("listenBtn").onclick=()=>{const q=Q[idx];say(q[1]+". "+Array.from(document.querySelectorAll(".opt span:last-child")).map(s=>s.textContent).join(". Or. "))};
+$("nextBtn").onclick=()=>{idx++;idx<Q.length?load():finish()};
+$("pdfBtn").onclick=pdf;$("printBtn").onclick=()=>window.print();
+</script>
+</body>
+</html>

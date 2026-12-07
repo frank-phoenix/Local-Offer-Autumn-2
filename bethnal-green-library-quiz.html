@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en-GB"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Travel Quiz: Bow Church to Bethnal Green Library</title>
+<style>
+:root{--bg:#fffbea;--ink:#111;--blue:#0b3d91;--green:#0a7a2f;--red:#b3261e;--card:#fff}
+*{box-sizing:border-box}
+body{margin:0;font:700 26px/1.3 Arial,Verdana,sans-serif;background:var(--bg);color:var(--ink);text-align:center}
+main{max-width:900px;margin:auto;padding:12px}
+button{font:inherit;cursor:pointer;border:4px solid var(--ink);border-radius:20px;padding:14px 22px;background:#fff;color:var(--ink)}
+button:focus-visible{outline:6px solid #f5a000}
+.big{background:var(--green);color:#fff;font-size:34px;padding:20px 34px;margin:10px}
+.top{display:flex;gap:8px;justify-content:space-between;background:var(--blue);color:#fff;border-radius:20px;padding:10px 16px;position:sticky;top:0;z-index:5}
+.bar{height:22px;background:#ddd;border:3px solid var(--ink);border-radius:20px;margin:10px 0;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--green);width:0;transition:width .5s}
+.card{background:var(--card);border:5px solid var(--blue);border-radius:28px;padding:16px;margin:10px 0}
+.emo{font-size:96px;line-height:1;display:inline-block;animation:bob 2s infinite}
+@keyframes bob{50%{transform:translateY(-10px) rotate(4deg)}}
+.opt{display:flex;align-items:center;gap:16px;width:100%;margin:12px 0;min-height:96px;font-size:28px;text-align:left}
+.opt span{font-size:56px}
+.opt.ok{background:#c8f7d2;border-color:var(--green);animation:pop .5s}
+.opt.no{background:#ffd9d6;border-color:var(--red);animation:shake .4s;opacity:.7}
+@keyframes pop{50%{transform:scale(1.06)}}
+@keyframes shake{25%{transform:translateX(-12px)}75%{transform:translateX(12px)}}
+#fb{min-height:48px;font-size:32px}
+#cv{position:fixed;inset:0;pointer-events:none;z-index:9}
+.stars{font-size:70px}
+table{margin:auto;border-collapse:collapse;font-size:24px}td{border:2px solid #999;padding:6px 12px}
+a{color:var(--blue);font-size:26px;display:block;margin:10px}
+.hint{font-size:22px;font-weight:400}
+.hide{display:none}
+@media print{.top,button,#cv,.noprint{display:none!important}body{font-size:18px}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style></head><body><main>
+
+<section id="start">
+ <div class="emo">🚌📚</div>
+ <h1>Travel Quiz</h1>
+ <p>⛪ Bow Church ➡️ 📚 Bethnal Green Library</p>
+ <button class="big" id="go">▶️ START</button>
+ <p class="hint">🔊 Press “Listen” to hear each question.</p>
+</section>
+
+<section id="quiz" class="hide">
+ <div class="top"><div>🧩 <span id="n">1</span>/20</div><div>⏱️ <span id="t">0:00</span></div><div>⭐ <span id="s">0</span></div></div>
+ <div class="bar"><i id="pb"></i></div>
+ <div class="card">
+  <div class="emo" id="qe"></div>
+  <p id="qt"></p>
+  <button id="listen">🔊 Listen</button>
+ </div>
+ <div id="opts"></div>
+ <div id="fb" aria-live="polite"></div>
+ <button class="big hide" id="next">Next ➡️</button>
+</section>
+
+<section id="end" class="hide">
+ <div class="emo">🏆</div>
+ <h1>WELL DONE!</h1>
+ <div class="stars" id="stars"></div>
+ <p>⭐ <span id="fs"></span> out of 20 &nbsp; ⏱️ <span id="ft"></span></p>
+ <div class="card"><table id="sum"></table></div>
+ <div class="noprint">
+  <button class="big" id="dl">📥 Download Results</button>
+  <button class="big" id="pr" style="background:var(--blue)">🖨️ Print / Save as PDF</button>
+  <p class="hint">📸 To save a picture: take a screenshot (Windows: Win+Shift+S · Mac: Cmd+Shift+4 · iPad/phone: buttons on your device).</p>
+  <button class="big" id="again" style="background:#b35c00">🔁 Play again</button>
+  <div class="card"><h2>🔗 Find out more</h2>
+   <a href="https://tfl.gov.uk/plan-a-journey/" target="_blank" rel="noopener">🗺️ TfL Journey Planner</a>
+   <a href="https://tfl.gov.uk/" target="_blank" rel="noopener">🎫 TfL – Freedom Pass &amp; travel help</a>
+   <a href="https://www.vam.ac.uk/young" target="_blank" rel="noopener">🧸 Young V&amp;A Museum</a>
+   <a href="https://www.towerhamlets.gov.uk/" target="_blank" rel="noopener">📚 Tower Hamlets Libraries</a>
+   <a href="https://www.mencap.org.uk/" target="_blank" rel="noopener">🗣️ Mencap – speaking up</a>
+  </div>
+ </div>
+</section>
+<canvas id="cv"></canvas>
+</main>
+<script>
+// q = [questionEmoji, question, [[emoji,text]x3], correctIndex]
+const Q=[
+["⛪","Where do we START our trip?",[["🏫","School"],["⛪","Bow Church"],["🏥","Doctor"]],1],
+["📚","Where are we GOING?",[["📚","Bethnal Green Library"],["🛍️","Shops"],["🏊","Pool"]],0],
+["🎫","What do we use to travel for free?",[["💷","Cash"],["🎟️","Old paper ticket"],["🎫","Freedom Pass"]],2],
+["🟡","Where do we TAP our Freedom Pass?",[["🚪","The door"],["🟡","Yellow card reader"],["👟","The floor"]],1],
+["🚌","On the BUS, when do we tap?",[["👋","When I get OFF"],["🙈","Never"],["✅","When I get ON"]],2],
+["🚇","On the DLR or Tube, we tap…",[["🔁","IN and OUT"],["1️⃣","Only IN"],["❌","Not at all"]],0],
+["📱","How can we plan our journey?",[["🎲","Guess"],["📱","Journey planner app"],["🙈","Don't plan"]],1],
+["🚏","Which can we take from Bow Church?",[["🚀","Rocket"],["🐴","Horse"],["🚌","Bus"]],2],
+["👫","On our trip, we…",[["🏃","Run away"],["👫","Stay with our group"],["🎧","Wander off"]],1],
+["🟨","On the platform, where do we stand?",[["🚆","On the tracks"],["🟨","ON the yellow line"],["🧍","BEHIND the yellow line"]],2],
+["🆘","I feel lost. Who can help me?",[["👮","Staff in uniform"],["🧍","Someone I don't know"],["🤐","No one"]],0],
+["🔴","Red man at the crossing means…",[["🏃","Run"],["🟢","Go"],["✋","WAIT"]],2],
+["👀","Before crossing a road, I…",[["🎧","Close my eyes"],["👀","Look and listen"],["🏃","Run fast"]],1],
+["👋","We arrive at the library. First, we…",[["🙈","Hide"],["🏃","Run inside"],["👋","Say hello"]],2],
+["🤫","How do we talk in a library?",[["🤫","Quiet voice"],["📢","Shout"],["🎤","Sing loudly"]],0],
+["🚻","I need the toilet. What do I do?",[["😣","Wait and say nothing"],["🚻","Look for the sign or ask staff"],["🚪","Leave the building"]],1],
+["🧸","Next to the library is a…",[["✈️","Airport"],["🐘","Zoo"],["🧸","Young V&A museum"]],2],
+["🗣️","What is ADVOCACY?",[["🗣️","Speaking up for what I need"],["🤐","Staying quiet"],["😡","Being cross"]],0],
+["🙋","I need help. I can…",[["😶","Say nothing"],["🙋","Ask for help"],["😭","Give up"]],1],
+["💬","It is too noisy. I can say…",[["🙈","Nothing"],["😖","Stay and suffer"],["💬","“I need a quiet space”"]],2]
+];
+const $=id=>document.getElementById(id);
+let i,score,res,t0,timer,locked,tries;
+const fmt=s=>Math.floor(s/60)+":"+String(s%60).padStart(2,"0");
+const el=()=>Math.floor((Date.now()-t0)/1000);
+function say(txt){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(txt);u.lang="en-GB";u.rate=.85;speechSynthesis.speak(u)}catch(e){}}
+function start(){i=0;score=0;res=[];t0=Date.now();$("start").classList.add("hide");$("end").classList.add("hide");$("quiz").classList.remove("hide");$("s").textContent=0;clearInterval(timer);timer=setInterval(()=>$("t").textContent=fmt(el()),1000);show()}
+function show(){
+ const q=Q[i];locked=false;tries=0;
+ $("n").textContent=i+1;$("pb").style.width=(i/20*100)+"%";
+ $("qe").textContent=q[0];$("qt").textContent=q[1];$("fb").textContent="";$("next").classList.add("hide");
+ const o=$("opts");o.innerHTML="";
+ q[2].forEach((a,k)=>{const b=document.createElement("button");b.className="opt";b.innerHTML="<span>"+a[0]+"</span>"+a[1];b.onclick=()=>pick(k,b);o.appendChild(b)});
+ window.scrollTo(0,0);setTimeout(()=>say(q[1]),300);
+}
+function pick(k,b){
+ if(locked)return;const q=Q[i];
+ if(k===q[3]){
+  locked=true;b.classList.add("ok");
+  if(tries===0)score++;res.push(tries===0);
+  $("s").textContent=score;$("fb").textContent="🎉 Great job! ✅";say("Great job!");
+  confetti(60);$("next").textContent=i===19?"🏁 Finish":"Next ➡️";$("next").classList.remove("hide");
+ }else{tries++;b.classList.add("no");b.disabled=true;$("fb").textContent="💪 Try again!";say("Try again")}
+}
+function finish(){
+ clearInterval(timer);const tm=fmt(el());
+ $("quiz").classList.add("hide");$("end").classList.remove("hide");
+ $("fs").textContent=score;$("ft").textContent=tm;
+ $("stars").textContent="⭐".repeat(Math.max(1,Math.round(score/4)));
+ $("sum").innerHTML=res.map((r,k)=>"<tr><td>"+(k+1)+"</td><td>"+Q[k][0]+"</td><td>"+Q[k][1]+"</td><td>"+(r?"✅":"🔁")+"</td></tr>").join("");
+ say("Well done! You got "+score+" out of 20.");confetti(250);setTimeout(()=>confetti(200),1500);window.scrollTo(0,0);
+}
+$("next").onclick=()=>{i++;i<20?show():finish()};
+$("go").onclick=start;$("again").onclick=start;
+$("listen").onclick=()=>say(Q[i][1]+". "+Q[i][2].map(a=>a[1]).join(". Or. "));
+$("pr").onclick=()=>window.print();
+$("dl").onclick=()=>{
+ let s="TRAVEL QUIZ RESULTS\nBow Church to Bethnal Green Library\nDate: "+new Date().toLocaleDateString("en-GB")+"\nScore: "+score+"/20 (first-try correct)\nTime: "+$("ft").textContent+"\n\n";
+ Q.forEach((q,k)=>s+=(k+1)+". "+q[1]+" - "+(res[k]?"Correct first time":"Needed more tries")+"\n");
+ const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([s],{type:"text/plain"}));a.download="travel-quiz-results.txt";a.click();
+};
+// confetti
+const cv=$("cv"),cx=cv.getContext("2d");let P=[],run=false;
+function confetti(n){cv.width=innerWidth;cv.height=innerHeight;
+ for(let k=0;k<n;k++)P.push({x:Math.random()*cv.width,y:-20,vx:Math.random()*4-2,vy:Math.random()*4+2,c:"hsl("+Math.random()*360+",90%,55%)",s:Math.random()*10+6});
+ if(!run){run=true;requestAnimationFrame(f)}}
+function f(){cx.clearRect(0,0,cv.width,cv.height);
+ P.forEach(p=>{p.x+=p.vx;p.y+=p.vy;cx.fillStyle=p.c;cx.fillRect(p.x,p.y,p.s,p.s)});
+ P=P.filter(p=>p.y<cv.height);
+ if(P.length)requestAnimationFrame(f);else run=false}
+</script></body></html>

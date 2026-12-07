@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Canary Wharf Christmas Lights Quiz</title>
+<style>
+:root{--bg:#fff8e1;--ink:#111;--blue:#0b3d91;--green:#1b7f3b;--red:#b3261e;--gold:#ffc107;--card:#fff}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:700 26px/1.35 Arial,Helvetica,sans-serif;text-align:center}
+main{max-width:900px;margin:0 auto;padding:12px}
+button{font:inherit;cursor:pointer;border:4px solid var(--ink);border-radius:20px;padding:16px 22px;background:var(--card);color:var(--ink);min-height:72px}
+button:focus-visible{outline:6px solid var(--blue);outline-offset:3px}
+.top{display:flex;gap:10px;justify-content:space-between;position:sticky;top:0;background:var(--blue);color:#fff;padding:10px;border-radius:0 0 20px 20px;z-index:5}
+.top div{background:#fff;color:var(--blue);border-radius:14px;padding:6px 14px;flex:1}
+.bar{height:26px;background:#ddd;border:3px solid var(--ink);border-radius:14px;margin:12px 0;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--green);transition:width .5s}
+.card{background:var(--card);border:4px solid var(--ink);border-radius:28px;padding:18px;margin:10px 0}
+.big{font-size:110px;line-height:1.1;animation:bob 2s infinite}
+@keyframes bob{50%{transform:translateY(-10px) scale(1.05)}}
+h1,h2{margin:8px 0;font-size:34px}
+.opts{display:grid;gap:14px;margin-top:14px}
+.opt{display:flex;align-items:center;gap:18px;text-align:left;font-size:28px;min-height:110px;border-color:var(--blue);background:#e8f0fe}
+.opt span.e{font-size:64px}
+.opt.right{background:#c8f7d2;border-color:var(--green);animation:pop .6s}
+.opt.wrong{background:#ffd9d6;border-color:var(--red);animation:shake .4s}
+@keyframes pop{50%{transform:scale(1.06)}}
+@keyframes shake{25%{transform:translateX(-10px)}75%{transform:translateX(10px)}}
+.listen{background:var(--gold);font-size:30px;width:100%}
+.go{background:var(--green);color:#fff;font-size:32px;width:100%;margin-top:12px}
+.msg{min-height:44px;font-size:30px;margin-top:10px}
+.conf{position:fixed;top:-60px;font-size:40px;pointer-events:none;animation:fall 3s linear forwards;z-index:9}
+@keyframes fall{to{transform:translateY(115vh) rotate(360deg)}}
+.row{display:grid;gap:12px;margin:12px 0}
+.links a{display:block;margin:8px 0;padding:14px;border:4px solid var(--blue);border-radius:16px;color:var(--blue);text-decoration:none;background:#fff}
+.stars{font-size:56px}
+.hide{display:none}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+@media print{.top,button,.noprint{display:none!important}body{background:#fff}}
+</style>
+</head>
+<body>
+<main>
+<div id="start">
+  <div class="card">
+    <div class="big">🎄🚈</div>
+    <h1>Canary Wharf<br>Christmas Lights</h1>
+    <p>📍 Bow Church ➡️ 🌟 Canary Wharf</p>
+    <p>20 easy questions. Take your time. 😊</p>
+    <button class="go" id="startBtn">▶️ START</button>
+  </div>
+</div>
+
+<div id="quiz" class="hide">
+  <div class="top" role="status">
+    <div>⏱️ <span id="time">0:00</span></div>
+    <div>⭐ <span id="score">0</span></div>
+    <div>❓ <span id="num">1</span>/20</div>
+  </div>
+  <div class="bar" aria-hidden="true"><i id="prog"></i></div>
+  <div class="card">
+    <div class="big" id="qe"></div>
+    <h2 id="qt"></h2>
+    <button class="listen" id="listen">🔊 LISTEN</button>
+    <div class="opts" id="opts"></div>
+    <div class="msg" id="msg" aria-live="polite"></div>
+    <button class="go hide" id="next">➡️ NEXT</button>
+  </div>
+</div>
+
+<div id="end" class="hide">
+  <div class="card">
+    <div class="big">🏆</div>
+    <h1 id="endTitle">Well done!</h1>
+    <div class="stars" id="stars"></div>
+    <h2>⭐ <span id="fin"></span> / 20</h2>
+    <p>⏱️ Time: <span id="ftime"></span></p>
+    <p id="endMsg"></p>
+  </div>
+  <div class="card">
+    <h2>📋 Summary</h2>
+    <div id="sum" style="text-align:left;font-size:24px"></div>
+  </div>
+  <div class="row noprint">
+    <button class="go" id="pdf">📄 Download Results (PDF)</button>
+    <button id="txt">📝 Download Results (Text)</button>
+    <button id="print">🖨️ Print / Save Screenshot</button>
+    <button id="again">🔁 Play Again</button>
+  </div>
+  <p class="noprint">📸 Tip: you can also take a screenshot of this page.</p>
+  <div class="card links noprint">
+    <h2>🔗 Find out more</h2>
+    <a href="https://tfl.gov.uk/" target="_blank" rel="noopener">🚈 TfL – plan your journey</a>
+    <a href="https://www.canarywharf.com/" target="_blank" rel="noopener">🌟 Canary Wharf website</a>
+    <a href="https://www.nhs.uk/every-mind-matters/" target="_blank" rel="noopener">💚 Every Mind Matters (NHS)</a>
+    <a href="https://www.mind.org.uk/" target="_blank" rel="noopener">🧠 Mind – mental health</a>
+    <a href="https://www.mencap.org.uk/" target="_blank" rel="noopener">🤝 Mencap – easy read help</a>
+  </div>
+</div>
+</main>
+
+<script>
+// c = index of correct answer (varied on purpose)
+const Q=[
+{e:"🚈",q:"Which train goes from Bow Church to Canary Wharf?",o:[["🚲","Bike"],["🚈","DLR"],["⛵","Boat"]],c:1},
+{e:"🪪",q:"What do we use to travel for free?",o:[["🪪","Freedom Pass"],["🍕","Pizza"],["🧦","Sock"]],c:0},
+{e:"🟡",q:"Where do we tap our Freedom Pass to go in?",o:[["🚪","The door"],["🟡","Yellow card reader"],["🪑","The seat"]],c:1},
+{e:"🚪",q:"When we get off, what do we do?",o:[["🙈","Hide"],["🤷","Nothing"],["✅","Tap out"]],c:2},
+{e:"⚠️",q:"Where do we stand on the platform?",o:[["🛤️","On the tracks"],["🏃","On the yellow line"],["✅","Behind the yellow line"]],c:2},
+{e:"🚉",q:"The train stops. The doors open. What do we do?",o:[["✅","Let people off first"],["🏃","Push in"],["🙈","Close eyes"]],c:0},
+{e:"😟",q:"I feel lost. What do I do?",o:[["🏃","Run away"],["🙋","Ask staff in uniform"],["🙈","Hide"]],c:1},
+{e:"👫",q:"How do we stay safe in a big group?",o:[["👫","Stay with my group"],["🚶","Walk off alone"],["📱","Wander away"]],c:0},
+{e:"🚦",q:"The green man is on. What does it mean?",o:[["🛑","Stop"],["🚶","Look, then cross when safe"],["💃","Dance"]],c:1},
+{e:"🚗",q:"What do we do FIRST at the road?",o:[["👀","Look and listen"],["🏃","Run"],["📱","Use phone"]],c:0},
+{e:"🎄",q:"What will we see at Canary Wharf?",o:[["🏝️","A beach"],["🐄","A farm"],["🎄","Christmas lights"]],c:2},
+{e:"📸",q:"What can we do at the lights?",o:[["😴","Sleep"],["📸","Take photos"],["🧹","Sweep"]],c:1},
+{e:"🛍️",q:"We like something in a shop. What do we do?",o:[["🏃","Take it and run"],["🙈","Hide it"],["💷","Pay at the till"]],c:2},
+{e:"🚻",q:"I need the toilet. What do I look for?",o:[["🛒","Shopping trolley"],["🚻","Toilet sign"],["🌳","Tree"]],c:1},
+{e:"🤫",q:"It is loud and busy. Where can I go?",o:[["📢","Louder place"],["🏃","Into the road"],["🤫","A quiet place"]],c:2},
+{e:"☕",q:"I am hungry. Where can I go?",o:[["🚪","Closet"],["☕","Café"],["🚌","Bus stop"]],c:1},
+{e:"💬",q:"I feel worried. What can I do?",o:[["🗣️","Tell someone I trust"],["🤐","Say nothing ever"],["😠","Shout at people"]],c:0},
+{e:"🫁",q:"What helps me feel calm?",o:[["📢","Shouting"],["🫁","Slow breaths"],["🏃","Running"]],c:1},
+{e:"💛",q:"Is it OK to feel sad or worried sometimes?",o:[["❌","Never"],["🤐","Hide it"],["😊","Yes, all feelings are OK"]],c:2},
+{e:"🏠",q:"How do we get home safely?",o:[["🧍","Go alone"],["👫","Travel back with group and staff"],["🌙","Stay out all night"]],c:1}
+];
+const $=id=>document.getElementById(id);
+let i=0,score=0,secs=0,timer,answered=false,results=[],tries=0;
+const fmt=s=>Math.floor(s/60)+":"+String(s%60).padStart(2,"0");
+
+function speak(t){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang="en-GB";u.rate=.85;speechSynthesis.speak(u)}catch(e){}}
+function confetti(n=30){const set=["🎉","⭐","🎄","✨","🎊","💛"];for(let k=0;k<n;k++){const d=document.createElement("span");d.className="conf";d.textContent=set[k%6];d.style.left=Math.random()*95+"vw";d.style.animationDelay=Math.random()*.8+"s";document.body.appendChild(d);setTimeout(()=>d.remove(),4200)}}
+
+function show(id){["start","quiz","end"].forEach(x=>$(x).classList.toggle("hide",x!==id));window.scrollTo(0,0)}
+function begin(){i=0;score=0;secs=0;results=[];$("score").textContent=0;clearInterval(timer);timer=setInterval(()=>{secs++;$("time").textContent=fmt(secs)},1000);show("quiz");load()}
+
+function load(){
+  answered=false;tries=0;const q=Q[i];
+  $("qe").textContent=q.e;$("qt").textContent=q.q;$("num").textContent=i+1;
+  $("prog").style.width=(i/20*100)+"%";$("msg").textContent="";$("next").classList.add("hide");
+  const box=$("opts");box.innerHTML="";
+  q.o.forEach((o,k)=>{const b=document.createElement("button");b.className="opt";b.innerHTML='<span class="e">'+o[0]+'</span><span>'+o[1]+'</span>';b.onclick=()=>pick(k,b);box.appendChild(b)});
+  $("listen").onclick=()=>speak(q.q+". "+q.o.map((o,k)=>["A","B","C"][k]+". "+o[1]).join(". "));
+}
+function pick(k,b){
+  if(answered)return;const q=Q[i];
+  if(k===q.c){
+    answered=true;b.classList.add("right");
+    if(tries===0){score++;$("score").textContent=score}
+    results.push({q:q.q,a:q.o[q.c][1],ok:tries===0});
+    $("msg").textContent="🎉 Well done! 🎉";speak("Well done!");confetti(20);
+    $("next").classList.remove("hide");$("next").textContent=i===19?"🏁 FINISH":"➡️ NEXT";$("next").focus();
+  }else{
+    tries++;b.classList.add("wrong");b.disabled=true;
+    $("msg").textContent="🙂 Nice try! Try again.";speak("Nice try. Try again.");
+  }
+}
+$("next").onclick=()=>{i++;i<20?load():finish()};
+
+function finish(){
+  clearInterval(timer);speechSynthesis&&speechSynthesis.cancel();
+  $("fin").textContent=score;$("ftime").textContent=fmt(secs);
+  const st=score>=17?3:score>=10?2:1;$("stars").textContent="⭐".repeat(st)+"☆".repeat(3-st);
+  $("endTitle").textContent=score>=17?"🌟 Amazing! 🌟":score>=10?"🎉 Great job! 🎉":"👏 Well done for trying! 👏";
+  $("endMsg").textContent="You finished the Canary Wharf quiz! 🎄";
+  $("sum").innerHTML=results.map((r,k)=>"<p>"+(r.ok?"✅":"🔁")+" "+(k+1)+". "+r.q+"<br>➡️ "+r.a+"</p>").join("");
+  show("end");confetti(60);speak("Fantastic! You finished the quiz. You scored "+score+" out of 20.");
+}
+
+function report(){
+  const L=["Phoenix College - Local Offer Travel Training","Canary Wharf Christmas Lights Quiz","Start: Bow Church  |  Date: "+new Date().toLocaleDateString("en-GB"),"Score: "+score+" / 20   Time: "+fmt(secs),"(Tick = right first time, R = needed another try)",""];
+  results.forEach((r,k)=>L.push((r.ok?"[tick] ":"[R] ")+(k+1)+". "+r.q+" -> "+r.a));
+  return L;
+}
+function save(blob,name){const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
+$("txt").onclick=()=>save(new Blob([report().join("\n")],{type:"text/plain"}),"canary-wharf-quiz-results.txt");
+
+// Minimal PDF writer (ASCII text only)
+$("pdf").onclick=()=>{
+  const clean=s=>s.replace(/[^\x20-\x7E]/g,"").replace(/\\/g,"\\\\").replace(/\(/g,"\\(").replace(/\)/g,"\\)");
+  const wrap=(s,n)=>{const out=[];let l="";s.split(" ").forEach(w=>{if((l+" "+w).length>n){out.push(l);l=w}else l=l?l+" "+w:w});out.push(l);return out};
+  let lines=[];report().forEach((t,k)=>wrap(clean(t),82).forEach(x=>lines.push({t:x,h:k<2})));
+  const per=46,pages=[];for(let p=0;p<lines.length;p+=per)pages.push(lines.slice(p,p+per));
+  const objs=[];const add=s=>objs.push(s)-0;
+  add("<</Type/Catalog/Pages 2 0 R>>");
+  add("<</Type/Pages/Kids["+pages.map((_,k)=>(4+k*2)+" 0 R").join(" ")+"]/Count "+pages.length+">>");
+  add("<</Type/Font/Subtype/Type1/BaseFont/Helvetica>>");
+  pages.forEach((pg,k)=>{
+    add("<</Type/Page/Parent 2 0 R/MediaBox[0 0 595 842]/Resources<</Font<</F1 3 0 R>>>>/Contents "+(5+k*2)+" 0 R>>");
+    let c="BT /F1 11 Tf 14 TL 40 800 Td\n";pg.forEach(x=>{c+="("+x.t+") '\n"});c+="ET";
+    add("<</Length "+c.length+">>\nstream\n"+c+"\nendstream");
+  });
+  let pdf="%PDF-1.4\n",off=[];
+  objs.forEach((o,k)=>{off.push(pdf.length);pdf+=(k+1)+" 0 obj\n"+o+"\nendobj\n"});
+  const x=pdf.length;pdf+="xref\n0 "+(objs.length+1)+"\n0000000000 65535 f \n"+off.map(o=>String(o).padStart(10,"0")+" 00000 n \n").join("")+"trailer\n<</Size "+(objs.length+1)+"/Root 1 0 R>>\nstartxref\n"+x+"\n%%EOF";
+  save(new Blob([pdf],{type:"application/pdf"}),"canary-wharf-quiz-results.pdf");
+};
+$("print").onclick=()=>window.print();
+$("again").onclick=begin;
+$("startBtn").onclick=begin;
+</script>
+</body>
+</html>

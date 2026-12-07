@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Phoenix College – Travel to Westfield Quiz</title>
+<style>
+:root{--ink:#10243a;--bg:#fff8e1;--card:#fff;--blue:#d6ebff;--green:#c8f2cf;--red:#ffd9d4;--gold:#ffc83d;--navy:#0b3d6b;--line:#10243a}
+*{box-sizing:border-box}
+html{font-size:24px}
+body{margin:0;font-family:"Trebuchet MS","Verdana",Arial,sans-serif;font-weight:700;color:var(--ink);background:var(--bg);line-height:1.35}
+header{position:sticky;top:0;z-index:5;background:var(--navy);color:#fff;display:flex;gap:12px;justify-content:space-between;align-items:center;padding:10px 16px;font-size:28px}
+header span{background:#fff;color:var(--ink);border-radius:16px;padding:4px 16px}
+main{max-width:1000px;margin:0 auto;padding:16px}
+section[hidden]{display:none}
+h1{font-size:44px;margin:.2em 0;text-align:center}
+h2{font-size:32px;text-align:center;margin:.3em 0}
+.big{font-size:120px;text-align:center;line-height:1}
+.card{background:var(--card);border:5px solid var(--line);border-radius:28px;padding:20px;margin:14px 0;text-align:center}
+button,a.btn{font:inherit;font-size:28px;font-weight:800;color:var(--ink);background:var(--gold);border:5px solid var(--line);border-radius:24px;padding:14px 26px;min-height:80px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:10px;margin:6px}
+button:hover,a.btn:hover{transform:scale(1.03)}
+:focus-visible{outline:8px solid #7b2cff;outline-offset:3px}
+.listen{background:#bfe3ff}
+.next{background:#7be495;font-size:34px;min-width:260px}
+input{font:inherit;font-size:28px;padding:12px;border:5px solid var(--line);border-radius:18px;width:100%;max-width:520px;text-align:center}
+.bar{height:26px;background:#fff;border:4px solid var(--line);border-radius:20px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:#2fbf5b;transition:width .5s}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px}
+.opt{flex-direction:column;background:var(--blue);min-height:190px;margin:0;font-size:28px}
+.opt:nth-child(2){background:#ffe7c2}.opt:nth-child(3){background:#e9dcff}
+.opt .e{font-size:76px;line-height:1}
+.opt.right{background:var(--green)!important;animation:pop .6s}
+.opt.wrong{background:var(--red)!important;opacity:.55;animation:shake .4s}
+.opt:disabled{cursor:default;transform:none}
+#fb{font-size:34px;min-height:56px;margin:8px 0}
+.q-emoji{font-size:110px;line-height:1}
+.q-text{font-size:38px}
+.stars{font-size:70px;animation:pop 1s}
+.row{text-align:left;font-size:24px;padding:4px 0;border-bottom:3px dotted #9bb}
+.links{display:flex;flex-wrap:wrap;justify-content:center}
+.links a.btn{background:#d6ebff;font-size:24px}
+canvas{position:fixed;inset:0;pointer-events:none;z-index:50}
+@keyframes pop{0%{transform:scale(.8)}60%{transform:scale(1.12)}100%{transform:scale(1)}}
+@keyframes shake{25%{transform:translateX(-10px)}75%{transform:translateX(10px)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media print{header,.noprint,canvas{display:none!important}body{background:#fff}}
+</style>
+</head>
+<body>
+<header aria-label="Timer and score"><span>⏱️ <b id="time">0:00</b></span><span id="hd">🚉➡️🛍️</span><span>⭐ <b id="sc">0</b></span></header>
+<main>
+
+<section id="start">
+  <div class="big" aria-hidden="true">🚉 ➡️ 🛍️</div>
+  <h1>Let's go to Westfield!</h1>
+  <div class="card">
+    <p>🧑 My name (you can skip this):</p>
+    <input id="name" type="text" autocomplete="off" aria-label="Your name">
+    <p><button class="next" id="go">▶️ Start</button></p>
+    <p><button class="listen" id="hello">🔊 Listen</button></p>
+  </div>
+</section>
+
+<section id="quiz" hidden>
+  <div class="bar" role="progressbar" aria-label="Progress"><i id="pb"></i></div>
+  <h2 id="qn"></h2>
+  <div class="card">
+    <div class="q-emoji" id="qe" aria-hidden="true"></div>
+    <div class="q-text" id="qt"></div>
+    <button class="listen" id="ls">🔊 Listen</button>
+  </div>
+  <div class="opts" id="opts"></div>
+  <div id="fb" role="status" aria-live="polite" style="text-align:center"></div>
+  <div style="text-align:center"><button class="next" id="nx" hidden>Next ➡️</button></div>
+</section>
+
+<section id="end" hidden>
+  <div class="card" id="sum">
+    <div class="big" aria-hidden="true">🏆</div>
+    <h1 id="endt">Well done!</h1>
+    <div class="stars" id="stars"></div>
+    <h2 id="endn"></h2>
+    <p id="endm"></p>
+  </div>
+  <div class="card" id="list" style="text-align:left"></div>
+  <div class="noprint" style="text-align:center">
+    <button id="pdf">📄 Download Results</button>
+    <button id="prt">🖨️ Print / Save Screenshot</button>
+    <button id="again" class="next">🔁 Play again</button>
+    <p>📸 Tip: take a screenshot of this page to keep your work.</p>
+    <h2>🌍 Find out more</h2>
+    <div class="links">
+      <a class="btn" target="_blank" rel="noopener" href="https://tfl.gov.uk/plan-a-journey/">🗺️ TfL Plan a journey</a>
+      <a class="btn" target="_blank" rel="noopener" href="https://tfl.gov.uk/transport-accessibility/">♿ TfL Accessible travel</a>
+      <a class="btn" target="_blank" rel="noopener" href="https://uk.westfield.com/stratfordcity">🛍️ Westfield Stratford City</a>
+      <a class="btn" target="_blank" rel="noopener" href="https://www.mencap.org.uk">📢 Mencap</a>
+    </div>
+  </div>
+</section>
+</main>
+<canvas id="cv" aria-hidden="true"></canvas>
+
+<script>
+// [question, emoji, [correct, wrong, wrong], position of correct answer]
+const Q=[
+["Where are we going today?","🗺️",[["🛍️","Westfield Stratford"],["🏖️","The beach"],["🏥","The hospital"]],1],
+["Where do we start our journey?","🚉",[["🚉","Bow Church"],["🏫","The airport"],["🏰","A castle"]],0],
+["Which transport can we use from Bow Church?","🚆",[["🚆","DLR train"],["🚀","A rocket"],["🐴","A horse"]],0],
+["What helps us travel for free?","🎫",[["🎫","Freedom Pass"],["🪙","Coins only"],["🧦","A sock"]],2],
+["Where do we tap our Freedom Pass?","🟡",[["🟡","Yellow card reader"],["🚪","On the door"],["👟","On my shoe"]],1],
+["When do we tap?","👆",[["✅","Tap in AND tap out"],["❌","Never tap"],["1️⃣","Only tap in"]],2],
+["Where do we stand on the platform?","🟨",[["🛑","Behind the yellow line"],["🏃","On the yellow line"],["🎾","Play on the tracks"]],0],
+["The train is coming. What do we do?","🚆",[["🧍","Wait. Let people off first"],["🏃","Run to the train"],["🛌","Lie down"]],1],
+["We feel lost. What do we do?","❓",[["🧑‍✈️","Ask staff in uniform"],["🙈","Hide"],["😴","Sleep"]],2],
+["How do we stay safe in our group?","👫",[["👫","Stay together"],["🏃","Run away"],["🚶","Walk off alone"]],0],
+["How do we cross the road?","🚦",[["🟢","Wait for the green man"],["🏃","Run across"],["📱","Look at my phone"]],1],
+["How do we ride the train?","🪑",[["🪑","Sit down or hold on"],["🤸","Climb on seats"],["📢","Shout loudly"]],2],
+["We arrive at Stratford. What next?","🛍️",[["🪧","Follow the group and signs"],["🚆","Jump back on the train"],["🛌","Go to sleep"]],0],
+["We need the toilet. What do we look for?","🚻",[["🚻","The toilet sign"],["🌳","A tree"],["🍔","A burger"]],1],
+["It is too loud and busy. What can I do?","🎧",[["🧘","Tell an adult. Find a quiet space"],["🏃","Run away"],["😣","Cry alone"]],2],
+["We want a drink or a snack. Where?","☕",[["☕","A cafe"],["🚗","A car park"],["🛏️","A bed shop"]],0],
+["We want to buy something. What do we do?","💷",[["🏃","Take it and run"],["💷","Pay at the till"],["🙈","Hide it"]],1],
+["Advocacy: What is it?","📢",[["📢","Speaking up for what I need"],["🤐","Staying silent"],["🙈","Hiding"]],2],
+["Advocacy: I do not understand. I can say...","✋",[["✋","Please explain. Easy Read please."],["🤐","Nothing"],["😡","Shout and hit"]],0],
+["Advocacy: Who can help me speak up?","🗣️",[["👻","A ghost"],["👩‍🏫","My teacher, family or advocate"],["🐶","A dog"]],1],
+["How do we go home?","🏠",[["🎫","Tap out, then go back together"],["🚪","Go alone"],["🛍️","Stay shopping all night"]],2]
+];
+const $=id=>document.getElementById(id);
+let i=0,score=0,res=[],bad=false,t0=0,tick=null,secs=0,name="";
+
+// ---------- speech ----------
+const clean=s=>s.replace(/[\p{Extended_Pictographic}\uFE0F\u200D]/gu,"").replace(/\s+/g," ").trim();
+function say(t){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(clean(t));u.lang="en-GB";u.rate=.85;speechSynthesis.speak(u)}catch(e){}}
+
+// ---------- confetti ----------
+const cv=$("cv"),cx=cv.getContext("2d");let ps=[],raf=0;
+function fit(){cv.width=innerWidth;cv.height=innerHeight}fit();addEventListener("resize",fit);
+function burst(n){
+  if(matchMedia("(prefers-reduced-motion:reduce)").matches)return;
+  const cols=["#ff4d6d","#ffc83d","#2fbf5b","#3a86ff","#9b5de5"];
+  for(let k=0;k<n;k++)ps.push({x:innerWidth/2+(Math.random()-.5)*300,y:innerHeight*.35,vx:(Math.random()-.5)*16,vy:-Math.random()*16-4,s:8+Math.random()*10,c:cols[k%5],l:110});
+  if(!raf)raf=requestAnimationFrame(draw);
+}
+function draw(){
+  cx.clearRect(0,0,cv.width,cv.height);
+  ps=ps.filter(p=>p.l-->0);
+  ps.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=.5;cx.fillStyle=p.c;cx.fillRect(p.x,p.y,p.s,p.s)});
+  raf=ps.length?requestAnimationFrame(draw):0;
+  if(!ps.length)cx.clearRect(0,0,cv.width,cv.height);
+}
+
+// ---------- flow ----------
+function show(id){["start","quiz","end"].forEach(s=>$(s).hidden=s!==id);scrollTo(0,0)}
+const fmt=s=>Math.floor(s/60)+":"+String(s%60).padStart(2,"0");
+function start(){
+  name=$("name").value.trim();i=0;score=0;res=[];secs=0;t0=Date.now();
+  $("sc").textContent=0;$("time").textContent="0:00";
+  clearInterval(tick);tick=setInterval(()=>{secs=Math.floor((Date.now()-t0)/1000);$("time").textContent=fmt(secs)},500);
+  show("quiz");render();
+}
+function render(){
+  const q=Q[i],o=q[2].slice(),c=o.shift();o.splice(q[3],0,c);bad=false;
+  $("qn").textContent="Question "+(i+1)+" of "+Q.length;
+  $("pb").style.width=(i/Q.length*100)+"%";
+  $("qe").textContent=q[1];$("qt").textContent=q[0];
+  $("fb").textContent="";$("nx").hidden=true;
+  $("nx").textContent=i===Q.length-1?"Finish 🏁":"Next ➡️";
+  const box=$("opts");box.innerHTML="";
+  o.forEach((a,k)=>{
+    const b=document.createElement("button");b.className="opt";
+    b.innerHTML='<span class="e" aria-hidden="true">'+a[0]+'</span><span>'+a[1]+'</span>';
+    b.onclick=()=>pick(b,k===q[3]);box.appendChild(b);
+  });
+  $("ls").onclick=()=>say(q[0]+". "+o.map((a,k)=>["One","Two","Three"][k]+". "+a[1]).join(". "));
+}
+function pick(b,ok){
+  if(ok){
+    if(!bad){score++;res[i]=true}else res[i]=false;
+    $("sc").textContent=score;
+    b.classList.add("right");
+    document.querySelectorAll(".opt").forEach(x=>x.disabled=true);
+    $("fb").textContent=bad?"✅ Yes! Well done! 🎉":"🌟 Brilliant! 🎉🎉";
+    burst(bad?25:60);$("nx").hidden=false;$("nx").focus();
+    say(bad?"Yes! Well done!":"Brilliant!");
+  }else{
+    bad=true;b.classList.add("wrong");b.disabled=true;
+    $("fb").textContent="💪 Not quite. Try again!";say("Try again");
+  }
+}
+$("nx").onclick=()=>{i++;i<Q.length?render():finish()};
+function finish(){
+  clearInterval(tick);$("pb").style.width="100%";
+  const m=score>=17?"🌟 Superstar traveller!":score>=12?"👏 Great travelling!":score>=7?"👍 Good try! Keep practising!":"💪 Well done for trying!";
+  $("endt").textContent=name?"Well done, "+name+"!":"Well done!";
+  $("stars").textContent="⭐".repeat(Math.max(1,Math.round(score/4)));
+  $("endn").textContent="🎯 "+score+" out of "+Q.length+"   ⏱️ "+fmt(secs);
+  $("endm").textContent=m;
+  $("list").innerHTML=Q.map((q,k)=>'<div class="row">'+(res[k]?"⭐":"🔁")+" "+(k+1)+". "+q[1]+" "+q[0]+"</div>").join("")+
+    '<p>⭐ = right first time &nbsp; 🔁 = practise again</p>';
+  show("end");burst(180);setTimeout(()=>burst(120),700);
+  say("Well done! You got "+score+" out of "+Q.length);
+}
+
+// ---------- PDF (no libraries) ----------
+function makePDF(lines){
+  const esc=s=>s.replace(/[^\x20-\x7E]/g,"").replace(/([()\\])/g,"\\$1");
+  let c="BT /F1 14 Tf 50 800 Td 20 TL\n";lines.forEach(l=>c+="("+esc(l)+") Tj T*\n");c+="ET";
+  const ob=["<</Type/Catalog/Pages 2 0 R>>","<</Type/Pages/Kids[3 0 R]/Count 1>>",
+  "<</Type/Page/Parent 2 0 R/MediaBox[0 0 595 842]/Contents 4 0 R/Resources<</Font<</F1 5 0 R>>>>>>",
+  "<</Length "+c.length+">>stream\n"+c+"\nendstream","<</Type/Font/Subtype/Type1/BaseFont/Helvetica-Bold>>"];
+  let p="%PDF-1.4\n",off=[];
+  ob.forEach((o,k)=>{off.push(p.length);p+=(k+1)+" 0 obj\n"+o+"\nendobj\n"});
+  const x=p.length;
+  p+="xref\n0 6\n0000000000 65535 f \n"+off.map(o=>String(o).padStart(10,"0")+" 00000 n \n").join("")+"trailer\n<</Size 6/Root 1 0 R>>\nstartxref\n"+x+"\n%%EOF";
+  return new Blob([p],{type:"application/pdf"});
+}
+$("pdf").onclick=()=>{
+  const L=["Phoenix College - Local Offer Travel Training","Bow Church to Westfield Stratford Quiz","",
+   "Name: "+(name||"____________"),"Date: "+new Date().toLocaleDateString("en-GB"),
+   "Score: "+score+" out of "+Q.length+"     Time: "+fmt(secs),"",
+   ...Q.map((q,k)=>(k+1)+". "+q[0].slice(0,58)+" - "+(res[k]?"RIGHT FIRST TIME":"PRACTISE AGAIN"))];
+  const a=document.createElement("a");a.href=URL.createObjectURL(makePDF(L));
+  a.download="travel-quiz-results.pdf";document.body.appendChild(a);a.click();a.remove();
+};
+$("prt").onclick=()=>print();
+$("again").onclick=()=>{show("start")};
+$("go").onclick=start;
+$("hello").onclick=()=>say("Let's go to Westfield! Press start.");
+</script>
+</body>
+</html>

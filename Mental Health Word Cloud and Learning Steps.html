@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mental Health – Word Cloud and Learning Steps</title>
+<style>
+:root{--bg:#EAF6FB;--card:#fff;--ink:#23323A;--teal:#2493B0;--gold:#F2B134;--soft:#FFF8E1;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#10222A;--card:#1C3640;--ink:#F3F3F3;--teal:#5CC4E0;--soft:#3A3320;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#10222A;--card:#1C3640;--ink:#F3F3F3;--teal:#5CC4E0;--soft:#3A3320;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Verdana,"DejaVu Sans",Arial,sans-serif;display:flex;flex-direction:column;overflow:hidden}
+#prog{height:14px;background:rgba(127,127,127,.25);flex:none}#prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--teal),var(--gold));transition:width .6s ease;border-radius:0 8px 8px 0}
+#dots{display:flex;gap:10px;justify-content:center;padding:8px;flex:none;flex-wrap:wrap}
+#dots button{width:22px;height:22px;border-radius:50%;border:3px solid var(--teal);background:var(--card);padding:0;cursor:pointer;transition:.3s}
+#dots button.on{background:var(--teal);transform:scale(1.35)}#dots button.v{background:var(--gold);border-color:var(--gold)}
+#stage{flex:1;position:relative;min-height:0}
+.slide{position:absolute;inset:0;padding:8px 5vw;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;opacity:0;transform:translateX(60px);pointer-events:none;transition:opacity .5s,transform .5s;overflow:auto}
+.slide.on{opacity:1;transform:none;pointer-events:auto}.slide.out{transform:translateX(-60px)}
+.step{background:var(--teal);color:#fff;font-weight:700;border-radius:30px;padding:4px 18px;font-size:clamp(14px,2vw,20px)}
+h1{font-size:clamp(28px,5.5vw,60px);margin:10px 0;color:var(--teal)}
+p.lead{font-size:clamp(18px,3vw,32px);max-width:900px;margin:6px 0 14px;line-height:1.4}
+.row{display:flex;flex-wrap:wrap;gap:clamp(10px,2vw,22px);justify-content:center;max-width:1000px}
+.it{background:var(--card);border:4px solid var(--teal);border-radius:24px;padding:12px 18px;min-width:clamp(120px,18vw,190px);font:inherit;color:inherit;font-weight:700;font-size:clamp(16px,2.4vw,26px);cursor:pointer;opacity:0;transform:translateY(30px) scale(.8)}
+.it b{display:block;font-size:clamp(46px,8vw,86px);line-height:1.1}
+.it small{display:block;font-weight:400;font-size:clamp(12px,1.6vw,17px);margin-top:4px}
+.slide.on .it{animation:rise .6s forwards;animation-delay:calc(var(--i)*.18s + .2s)}
+.it:active{transform:scale(.94)}.it.pulse{animation:pulse .5s}
+.big{font-size:clamp(60px,12vw,130px);animation:bob 2.5s infinite}
+.cloud{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px 18px;max-width:1000px;line-height:1.1}
+.w{background:none;border:0;font:inherit;font-weight:800;cursor:pointer;padding:2px 6px;opacity:0;animation:rise .7s forwards,float 4s ease-in-out infinite;animation-delay:calc(var(--i)*.07s),calc(var(--i)*.07s + .7s)}
+.w.pulse{animation:rise .1s forwards,pulse .6s}
+.note{background:var(--soft);border:3px solid var(--gold);border-radius:18px;padding:8px 16px;margin-top:14px;font-size:clamp(14px,2vw,22px);max-width:900px}
+#bar{display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap;padding:10px;flex:none}
+#bar button{font:inherit;font-weight:700;font-size:clamp(16px,2.4vw,24px);padding:12px 22px;border-radius:20px;border:4px solid var(--teal);background:var(--card);color:var(--ink);cursor:pointer;min-height:56px}
+#bar #nx{background:var(--teal);color:#fff}#bar button:active{transform:scale(.95)}#bar button.act{background:var(--gold);border-color:var(--gold);color:#222}
+#ct{font-weight:700;font-size:clamp(16px,2.2vw,24px);min-width:70px;text-align:center}
+@keyframes rise{to{opacity:1;transform:none}}
+@keyframes float{50%{transform:translateY(-10px)}}
+@keyframes bob{50%{transform:translateY(-12px)}}
+@keyframes pulse{50%{transform:scale(1.2)}}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01s!important;animation-iteration-count:1!important;transition:none!important}.it,.w{opacity:1;transform:none}}
+</style></head><body>
+<div id="prog"><i id="pb"></i></div><div id="dots"></div><div id="stage"></div>
+<div id="bar"><button id="bk">⬅️ Back</button><span id="ct"></span><button id="rd">🔊 Read</button><button id="ap">▶️ Auto</button><button id="fs">⛶ Full screen</button><button id="nx">Next ➡️</button></div>
+<script>
+const C=['#2493B0','#E5614F','#7B61C9','#1E9E4A','#D98A00','#2590CE','#C2410C'];
+const WORDS=[['mental health',9],['feelings',7],['calm',6],['happy',6],['help',7],['friends',5],['family',5],['worried',5],['sad',4],['tired',4],['angry',4],['excited',4],['music',5],['talk',6],['rest',5],['walk',4],['break',6],['safe',6],['kind',5],['listen',5],['breathe',5],['mind',6],['body',5],['sleep',4],['support',6],['art',4],['nature',4],['quiet',4],['brave',5],['together',5],['wellbeing',8],['strong',4]];
+const card=(e,t,s)=>`<button class="it" data-s="${t}. ${s||''}"><b>${e}</b>${t}${s?`<small>${s}</small>`:''}</button>`;
+const SL=[
+{t:'Mental health word cloud',l:'Everyone has mental health. Tap a word to hear it. Which words do you know?',h:()=>`<div class="cloud">${WORDS.map((w,i)=>`<button class="w" data-s="${w[0]}" style="--i:${i};font-size:clamp(${14+w[1]*2}px,${w[1]*.9+1.5}vw,${20+w[1]*7}px);color:${C[i%C.length]}">${w[0]}</button>`).join('')}</div>`,n:'Big words are the ones we talk about most.'},
+{t:'What is mental health?',l:'Mental health is how we feel and how we think. Everyone has a body and a mind. Both need looking after.',h:()=>`<div class="row">${card('🏃','My body','Physical health')}${card('🧠','My mind','Mental health')}${card('💖','Everyone','has both')}</div>`,n:'Good mental health does not mean we are happy all the time.'},
+{t:'Step 1: Recognise my feelings',l:'We all have different feelings. Naming a feeling is the first step. Tap a face.',h:()=>`<div class="row">${card('😀','happy')}${card('😢','sad')}${card('😟','worried')}${card('😠','angry')}${card('😴','tired')}${card('🤩','excited')}</div>`,n:'All feelings are OK. Feelings can change.'},
+{t:'Step 2: Do things that help me feel good',l:'Some activities help our mind and body feel good. Different things help different people.',h:()=>`<div class="row">${card('🎵','Music')}${card('🚶','Walking')}${card('🛏️','Resting')}${card('🎨','Art')}${card('🌳','Nature')}${card('🧑‍🤝‍🧑','Friends')}</div>`,n:'What helps you? Choose your favourites.'},
+{t:'Step 3: Cope with difficult feelings',l:'Sometimes feelings are hard. A noisy place, a missed bus or a change can make us worried. We can choose a way to feel calm.',h:()=>`<div class="row">${card('🙋','Ask for help')}${card('🎧','Listen to music')}${card('⏸️','Take a break')}${card('🧸','Sensory toy')}${card('🏠','Quiet place')}${card('🌬️','Breathe slowly','in … and out')}</div>`,n:'Say: “I feel worried. I can ask for help.” or “I need a break.”'},
+{t:'Step 4: Ask for support',l:'We are never alone. Trusted people can help us. Asking for help is a brave and good thing to do.',h:()=>`<div class="row">${card('👨‍👩‍👧','Family')}${card('🧑‍🏫','College staff')}${card('🧑‍🤝‍🧑','Friends')}${card('🦺','Support worker')}</div>`,n:'Practise saying, signing or showing: “Help please.” “I feel sad.” “I need to talk.”'},
+{t:'Remember: my Wellbeing Plan',l:'I can show my feelings. I know what helps me. I can ask someone for help. Well done!',h:()=>`<div class="row">${card('🙂','I can show my feelings')}${card('💖','I know what helps me')}${card('🙋','I can ask for help')}</div><div class="big">🌟</div>`,n:'Review this any time. You are doing great!'}
+];
+const $=id=>document.getElementById(id),st=$('stage');let cur=0,auto=null,seen=new Set([0]);
+SL.forEach((s,i)=>{const d=document.createElement('div');d.className='slide';d.id='s'+i;d.innerHTML=`${i?`<span class="step">${i} of ${SL.length-1}</span>`:'<div class="big">🧠</div>'}<h1>${s.t}</h1><p class="lead">${s.l}</p>${s.h()}<div class="note">💡 ${s.n}</div>`;st.appendChild(d);
+const b=document.createElement('button');b.setAttribute('aria-label','Go to slide '+(i+1));b.onclick=()=>go(i);$('dots').appendChild(b)});
+function say(t){if(!window.speechSynthesis)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='en-GB';u.rate=.85;speechSynthesis.speak(u)}catch(e){}}
+function go(n){n=Math.max(0,Math.min(SL.length-1,n));const o=document.querySelector('.slide.on');if(o&&o.id!=='s'+n){o.classList.remove('on');o.classList.add('out');setTimeout(()=>o.classList.remove('out'),500)}
+const sl=$('s'+n);sl.classList.remove('out');sl.classList.remove('on');sl.offsetHeight;sl.classList.add('on');cur=n;seen.add(n);
+$('pb').style.width=((n+1)/SL.length*100)+'%';$('ct').textContent=(n+1)+' / '+SL.length;
+[...$('dots').children].forEach((b,i)=>{b.className=i===n?'on':seen.has(i)?'v':''});
+$('bk').disabled=n===0;$('nx').textContent=n===SL.length-1?'🔁 Start again':'Next ➡️'}
+function nxt(){go(cur===SL.length-1?0:cur+1)}
+$('nx').onclick=()=>{nxt();if(auto)restart()};$('bk').onclick=()=>go(cur-1);
+$('rd').onclick=()=>{const s=SL[cur];say(s.t+'. '+s.l)};
+function restart(){clearInterval(auto);auto=setInterval(()=>{if(cur===SL.length-1){toggle(false)}else nxt()},14000)}
+function toggle(on){if(on){$('ap').classList.add('act');$('ap').textContent='⏸️ Stop';restart()}else{clearInterval(auto);auto=null;$('ap').classList.remove('act');$('ap').textContent='▶️ Auto'}}
+$('ap').onclick=()=>toggle(!auto);
+$('fs').onclick=()=>{try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()}catch(e){}};
+document.addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key===' '||e.key==='PageDown'){e.preventDefault();$('nx').click()}else if(e.key==='ArrowLeft'||e.key==='PageUp')$('bk').click()});
+st.addEventListener('click',e=>{const t=e.target.closest('[data-s]');if(!t)return;t.classList.remove('pulse');t.offsetHeight;t.classList.add('pulse');say(t.dataset.s)});
+go(0);
+</script></body></html>
